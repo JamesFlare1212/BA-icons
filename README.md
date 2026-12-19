@@ -15,9 +15,10 @@ Git 安装由 npm 的 `prepare` 脚本生成组件及类型声明。导入时使
 ## 已知型号
 
 ```tsx
-import { RuSu57Icon, UsPatriotPac2Icon } from '@ba/unit-icons';
+import RuSu57Icon from '@ba/unit-icons/icons/RuSu57Icon';
+import UsPatriotPac2Icon from '@ba/unit-icons/icons/UsPatriotPac2Icon';
 
-export function Kill() {
+export function Units() {
   return (
     <div>
       <RuSu57Icon size={56} title="Su-57" />
@@ -27,10 +28,10 @@ export function Kill() {
 }
 ```
 
-也可以只通过单个图标的路径导入。该路径同时提供默认导出和具名导出。
+固定型号推荐使用上面的单图标路径，同时支持默认导出和具名导出。也可以从包根统一导入。由于包根同时导出动态加载器，部分打包工具会保留全部图标。对体积敏感时请使用单图标路径。
 
 ```tsx
-import RuSu57Icon from '@ba/unit-icons/icons/RuSu57Icon';
+import { RuSu57Icon } from '@ba/unit-icons';
 
 <RuSu57Icon size="2em" color="royalblue" aria-label="Su-57" />;
 ```
