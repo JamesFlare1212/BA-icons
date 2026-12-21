@@ -1,4 +1,5 @@
 import { iconMetadata, searchIcons } from './metadata.js';
+import { iconCanvases, resolveFrame } from './canvas.js';
 import { version, shapes } from './shapes.js';
 import { categoryNames, teams, github, esc, mark, iconButton } from './ui.js';
 import { documentation } from './docs.js';
@@ -46,6 +47,7 @@ let darkPreview = true;
 let color = colors[1];
 let codeMode = 'react';
 let previewWidth = 144;
+let canvas = '';
 let tileWidth = 88;
 let dialogContent;
 let timer;
@@ -62,6 +64,7 @@ function route() {
     query: q('q').slice(0, 150), category: valid(categories, q('category')),
     faction: valid(Object.keys(teams), q('faction')), role: roles.has(q('role')) ? q('role') : '',
     family: valid(familyNames, family), since: valid(versions, q('since')),
+    shared: q('shared') === '1' ? '1' : '',
     sort: valid(['name', 'latest'], q('sort')),
     icon: Object.hasOwn(iconMetadata, icon) ? icon : '',
     page: Math.trunc(clamp(q('page'), 1, 1000)),
@@ -158,7 +161,8 @@ function filters() {
     ${select('faction', t('阵营','Faction'), Object.entries(teams).map(([k,v])=>[k, t(...v)]))}
     ${select('role', t('兵种 / 类型','Role / type'), types)}
     ${select('family', t('型号系列','Family'), familyNames.filter(f=>byFamily.has(f) || f === state.family).map(f=>[f,f]))}
-    ${select('since', t('首次收录','Added in'), versions.map(v=>[v,'v'+v]))}`;
+    ${select('since', t('首次收录','Added in'), versions.map(v=>[v,'v'+v]))}
+    <label class="shared-filter"><input type="checkbox" data-shared ${state.shared?'checked':''}>${t('仅看同形图标','Shared artwork only')}</label>`;
 }
 
 function toolbar() {
@@ -173,9 +177,14 @@ function toolbar() {
     </div>`;
 }
 
-function image(item, width, color = 'currentColor') {
-  const [box, path] = shapes[item.name];
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width / (item.width / item.height)}" viewBox="${box}" fill="${color}" fill-rule="evenodd" aria-hidden="true">${path}</svg>`;
+function frame(item, width, preset) {
+  return resolveFrame(item.width / item.height, { canvas: preset, width });
+}
+
+function image(item, width, color = 'currentColor', preset) {
+  const [box, path] = shapes[item.shape];
+  const { height } = frame(item, width, preset);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${box}" fill="${color}" fill-rule="evenodd" aria-hidden="true">${path}</svg>`;
 }
 
 function star(item) {
@@ -218,9 +227,14 @@ function pagination() {
 
 function snippet(item) {
   const tag = item.name;
-  if (codeMode === 'svg') return image(item, previewWidth, color);
-  if (codeMode === 'dynamic') return `import { Icon } from '@ba/unit-icons/dynamic';\n\n<Icon name="${tag}" size={${previewWidth}}${item.category === 'flags' ? '' : ' color="'+color+'"'} />`;
-  return `import ${tag} from '@ba/unit-icons/icons/${tag}';\n\n<${tag} size={${previewWidth}}${item.category === 'flags' ? '' : ' color="'+color+'"'} />`;
+  if (codeMode === 'svg') return image(item, previewWidth, color, canvas);
+  const props = [
+    canvas && `canvas="${canvas}"`,
+    previewWidth !== frame(item, undefined, canvas).width && `size={${previewWidth}}`,
+    item.category !== 'flags' && `color="${color}"`,
+  ].filter(Boolean).join(' ');
+  if (codeMode === 'dynamic') return `import { Icon } from '@ba/unit-icons/dynamic';\n\n<Icon name="${tag}" ${props} />`;
+  return `import ${tag} from '@ba/unit-icons/icons/${tag}';\n\n<${tag} ${props} />`;
 }
 
 function inspector(item) {
@@ -233,10 +247,15 @@ function inspector(item) {
     ${compact.matches ? iconButton('close',t('关闭','Close'),'close') : ''}</div></div>
     <div class="preview" data-bg="${darkPreview?'dark':'light'}">
       ${iconButton('background',t('切换预览底色','Change background'),'contrast')}
-      <div class="display">${image(item,previewWidth,color)}</div>
+      <div class="display">${image(item,previewWidth,color,canvas)}</div>
       <span class="dimensions mono"></span>
     </div>
     <div class="adjust">
+      <div class="canvas-options" role="group" aria-label="${t('画布','Canvas')}">
+        <button data-canvas="">${t('原始','Auto')}</button>
+        ${Object.entries(iconCanvases).map(([id, ratio]) =>
+          `<button data-canvas="${id}" title="${id} · ${ratio*24} × 24">${ratio}:1</button>`).join('')}
+      </div>
       <label class="range"><span>${t('宽度','Width')}</span>
       <input type="range" min="16" max="240" step="2" data-range="preview" value="${previewWidth}">
       <output class="mono">${previewWidth}px</output></label>
@@ -256,6 +275,7 @@ function inspector(item) {
       <dt>${t('阵营','Faction')}</dt><dd>${t(...teams[item.faction])}</dd>
       <dt>${t('首次收录','Added in')}</dt><dd>v${item.since}</dd>
     </dl>
+    ${item.sameShape.map(name=>`<button class="sibling" data-search="${name}">${t('共用图形','Same shape')} · ${esc(iconMetadata[name].label)} ${mark('arrow',14)}</button>`).join('')}
     ${chips.length?`<div class="tags">${chips.map(s=>`<button data-search="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}`;
 }
 
@@ -265,9 +285,13 @@ function updatePreview() {
   const panel = sheet.open && dialogContent === 'detail' ? sheet : $('inspector');
   if (!panel.querySelector('.display')) return;
   const display = panel.querySelector('.display');
-  display.innerHTML = image(item, previewWidth, color);
-  display.style.minHeight = previewWidth / (item.width / item.height) + 44 + 'px';
-  panel.querySelector('.dimensions').textContent = previewWidth + ' × ' + previewWidth / (item.width / item.height);
+  const { height } = frame(item, previewWidth, canvas);
+  display.innerHTML = image(item, previewWidth, color, canvas);
+  display.classList.toggle('framed', Boolean(canvas));
+  display.style.minHeight = height + 44 + 'px';
+  panel.querySelector('.dimensions').textContent = previewWidth + ' × ' + Number(height.toFixed(1));
+  panel.querySelector('[data-range="preview"]').value = previewWidth;
+  panel.querySelectorAll('[data-canvas]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.canvas===canvas));
   panel.querySelector('output').textContent = previewWidth + 'px';
   panel.querySelector('code').textContent = snippet(item);
   panel.querySelector('.preview').dataset.bg = darkPreview ? 'dark' : 'light';
@@ -308,6 +332,7 @@ function renderDetail() {
 function refresh() {
   if ($('q').value !== state.query) $('q').value = state.query;
   results = searchIcons(state.query, state);
+  if (state.shared) results = results.filter(i=>i.sameShape.length);
   if (state.view === 'stars') results = results.filter(i=>favorites.has(i.name));
   if (state.sort === 'name') results.sort((a,b)=>a.label.localeCompare(b.label,'en',{numeric:true}));
   else if (state.sort === 'latest') results.sort((a,b)=>b.since.localeCompare(a.since));
@@ -319,7 +344,7 @@ function refresh() {
   if (index<0) state.icon = compact.matches ? '' : results[(state.page-1)*pageSize]?.name || '';
   $('sidebar').innerHTML = narrow.matches ? '' : filters();
   if (sheet.open && dialogContent==='filters') showSheet('filters');
-  const count = ['category','role','faction','family','since'].filter(k=>state[k]).length;
+  const count = ['category','role','faction','family','since','shared'].filter(k=>state[k]).length;
   $('filter').innerHTML = mark('filter') + t('筛选','Filters') + (count ? ' · '+count : '');
   $('toolbar').innerHTML = toolbar();
   $('grid').style.setProperty('--size',tileWidth+'px');
@@ -347,7 +372,7 @@ function render() {
 }
 
 function download(item) {
-  const svg = image(item,previewWidth,color);
+  const svg = image(item,previewWidth,color,canvas);
   const url = URL.createObjectURL(new Blob([svg], { type:'image/svg+xml;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
@@ -394,12 +419,18 @@ document.addEventListener('click', event=>{
   if (!b) return;
   const d=b.dataset;
   if (d.category!==undefined) return change({category:d.category, role:'', family:''});
+  if (d.canvas!==undefined) {
+    canvas=d.canvas;
+    previewWidth=frame(iconMetadata[state.icon], undefined, canvas).width;
+    updatePreview();
+    return;
+  }
   if (d.mode) { codeMode=d.mode; updatePreview(); return; }
   if (d.color) { color=d.color; darkPreview=color!==colors.at(-1); updatePreview(); return; }
   if (d.page) return showPage(Number(d.page));
   if (d.search) {
     if (sheet.open) sheet.close();
-    change({query:d.search,category:'',role:'',family:'',faction:'',since:''},true);
+    change({query:d.search,category:'',role:'',family:'',faction:'',since:'',shared:''},true);
     return;
   }
   switch (d.action) {
@@ -410,7 +441,7 @@ document.addEventListener('click', event=>{
       storage.save('theme',theme); header(); break;
     }
     case 'lang': english=!english; storage.save('lang',english?'en':'zh'); render(); break;
-    case 'reset': change({query:'',category:'',role:'',family:'',since:'',faction:'',sort:''}); break;
+    case 'reset': change({query:'',category:'',role:'',family:'',since:'',faction:'',shared:'',sort:''}); break;
     case 'prev': showPage(state.page-1); break;
     case 'next': showPage(state.page+1); break;
     case 'select': pick(d.name); break;
@@ -426,6 +457,7 @@ document.addEventListener('click', event=>{
 $('filter').onclick=()=>showSheet('filters');
 $('q').addEventListener('input',e=>change({query:e.target.value}));
 document.addEventListener('change',e=>{
+  if(e.target.hasAttribute('data-shared')) return change({shared:e.target.checked?'1':''});
   const k=e.target.dataset.key;
   if (k) change({[k]:e.target.value});
 });
