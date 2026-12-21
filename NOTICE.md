@@ -19,6 +19,11 @@ Broken Arrow 1.5.0.2 (Steam build 27569374). Under
 `Icons` for the EST and USMC officers. The revision and source hashes in
 `icons.json` describe the original BA-ReCard snapshot.
 
+The Outline and Compact variants use the reviewed Solid drawings as
+references, with in-game textures consulted where available. The SVGs
+are individually drawn and visually reviewed by AI agents. Fine details
+and repeated motifs are simplified at icon sizes.
+
 Broken Arrow, its maps, unit names, designs, images and other game
 materials belong to their respective rights holders. The following
 license applies to the upstream BA-ReCard project and

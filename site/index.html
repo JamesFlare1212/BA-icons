@@ -8,6 +8,10 @@
   <title>BA Icons · 断箭图标库</title>
   <link rel="icon" href="./{version}/mark.svg">
   <link rel="stylesheet" href="./{version}/styles.css">
+  <link rel="modulepreload" href="./{version}/catalog/descriptions.js">
+  <link rel="modulepreload" href="./{version}/catalog/variants/solid.js">
+  <link rel="modulepreload" href="./{version}/catalog/variants/outline.js">
+  <link rel="modulepreload" href="./{version}/catalog/variants/compact.js">
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem('ba.theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); } catch {}
   </script>
@@ -21,6 +25,7 @@
         <div class="search-row">
           <label class="search"><span id="magnifier"></span><input id="q" type="search" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
           <button id="filter" class="button secondary"></button>
+          <div id="variants"></div>
         </div>
         <div id="toolbar"></div>
       </div>

@@ -1,15 +1,18 @@
 import {
   forwardRef,
   useId,
+  type CSSProperties,
   type ForwardRefExoticComponent,
   type RefAttributes,
   type SVGProps,
 } from 'react';
 import { resolveFrame, type FrameOptions } from './canvas.js';
+import type { IconVariant } from './renderer.js';
 
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'ref'> & FrameOptions & {
   /** Localized accessible title. Unlabelled icons are decorative. */
   title?: string;
+  variant?: IconVariant;
 };
 export type IconComponent = ForwardRefExoticComponent<
   IconProps & RefAttributes<SVGSVGElement>
@@ -17,7 +20,8 @@ export type IconComponent = ForwardRefExoticComponent<
 
 export function iconFrame(ratio: 1 | 2, { style, ...options }: IconProps) {
   const { width, height, aspectRatio } = resolveFrame(ratio, options);
-  return { width, height, style: { aspectRatio, ...style } };
+  const frameStyle: CSSProperties = { aspectRatio, ...style };
+  return { width, height, style: frameStyle };
 }
 
 export function createIcon(
@@ -25,36 +29,45 @@ export function createIcon(
   viewBox: string,
   path: string | readonly (readonly [fill: string, d: string])[],
   ratio: 1 | 2 = 2,
+  alternatives?: Readonly<{ outline: string; compact: string; viewBox?: string }>,
 ): IconComponent {
   const Icon = forwardRef<SVGSVGElement, IconProps>(function Glyph(
-    { canvas, size, width, height, title, color = 'currentColor', style, ...props },
+    { canvas, size, width, height, title, color = 'currentColor', variant, style, ...props },
     ref,
   ) {
     const id = useId();
     const labelled = !!(props['aria-label'] || props['aria-labelledby']);
     const hidden = props['aria-hidden'] === true || props['aria-hidden'] === 'true';
+    const selected = alternatives && (variant === 'outline' || variant === 'compact') ? variant : undefined;
+    const drawing = selected && alternatives ? alternatives[selected] : path;
+    const outline = selected === 'outline';
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"
         ref={ref}
-        viewBox={viewBox}
+        viewBox={selected ? alternatives?.viewBox ?? `0 0 ${ratio * 24} 24` : viewBox}
         preserveAspectRatio="xMidYMid meet"
         {...iconFrame(ratio, { canvas, size, width, height, style })}
         color={color}
-        fill="currentColor"
-        fillRule="evenodd"
+        fill={outline ? 'none' : 'currentColor'}
+        fillRule={outline ? undefined : 'evenodd'}
+        stroke={outline ? 'currentColor' : undefined}
+        strokeWidth={outline ? 1.5 : undefined}
+        strokeLinecap={outline ? 'round' : undefined}
+        strokeLinejoin={outline ? 'round' : undefined}
         focusable="false"
         data-icon={name}
+        data-variant={selected}
         role={!hidden && (title || labelled) ? 'img' : undefined}
         aria-hidden={!title && !labelled ? true : undefined}
         aria-labelledby={title && !labelled && !hidden ? id : undefined}
         {...props}
       >
         {title && <title id={id}>{title}</title>}
-        {typeof path === 'string' ? (
-          <path d={path} />
+        {typeof drawing === 'string' ? (
+          <path d={drawing} />
         ) : (
-          path.map(([fill, d], index) => <path key={index} d={d} fill={fill} />)
+          drawing.map(([fill, d], index) => <path key={index} d={d} fill={fill} />)
         )}
       </svg>
     );

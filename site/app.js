@@ -1,7 +1,7 @@
 import { iconMetadata, searchIcons } from './metadata.js';
 import { iconCanvases, resolveFrame } from './canvas.js';
 import { version } from './version.js';
-import { iconData, toSvg } from './data.js';
+import { getIconData, iconVariants, toSvg } from './data.js';
 import { categoryNames, teams, github, esc, mark, iconButton } from './ui.js';
 import { documentation } from './docs.js';
 
@@ -66,6 +66,7 @@ function route() {
     faction: valid(Object.keys(teams), q('faction')), role: roles.has(q('role')) ? q('role') : '',
     family: valid(familyNames, family), since: valid(versions, q('since')),
     shared: q('shared') === '1' ? '1' : '',
+    variant: valid(iconVariants, q('variant')) || 'solid',
     sort: valid(['name', 'latest'], q('sort')),
     icon: Object.hasOwn(iconMetadata, icon) ? icon : '',
     page: Math.trunc(clamp(q('page'), 1, 1000)),
@@ -75,7 +76,8 @@ function route() {
 function href(next) {
   const url = new URL(location.pathname, location.origin);
   for (const [key, value] of Object.entries(next)) {
-    if (!value || key === 'view' && value === 'library' || key === 'page' && value === 1) continue;
+    if (!value || key === 'view' && value === 'library' || key === 'page' && value === 1 ||
+        key === 'variant' && value === 'solid') continue;
     url.searchParams.set(key === 'query' ? 'q' : key, value);
   }
   return url.pathname + url.search;
@@ -126,7 +128,7 @@ function header() {
     <a class="brand" href="./"><img src="./${version}/mark.svg" alt="">BA Icons</a>
     <a class="version mono" href="${github}/tree/v${version}" target="_blank" rel="noopener">v${version}</a>
     <nav>${[['library',t('图标库','Icons')], ['stars',t('收藏','Favorites')], ['docs',t('文档','Docs')]].map(([key,text]) =>
-      `<a href="${href({ view: key })}" ${state.view === key ? 'aria-current="page"' : ''}>${text}${key === 'stars' && favorites.size ? `<small>${favorites.size}</small>` : ''}</a>`).join('')}</nav>
+      `<a href="${href({ view: key, variant: state.variant })}" ${state.view === key ? 'aria-current="page"' : ''}>${text}${key === 'stars' && favorites.size ? `<small>${favorites.size}</small>` : ''}</a>`).join('')}</nav>
     <div class="utilities">
       <button class="lang" data-action="lang">${t('EN','中文')}</button>
       ${iconButton('theme', dark ? t('浅色模式','Light mode') : t('深色模式','Dark mode'), dark ? 'sun' : 'moon')}
@@ -163,7 +165,7 @@ function filters() {
     ${select('role', t('兵种 / 类型','Role / type'), types)}
     ${select('family', t('型号系列','Family'), familyNames.filter(f=>byFamily.has(f) || f === state.family).map(f=>[f,f]))}
     ${select('since', t('首次收录','Added in'), versions.map(v=>[v,'v'+v]))}
-    <label class="shared-filter"><input type="checkbox" data-shared ${state.shared?'checked':''}>${t('仅看同形图标','Shared artwork only')}</label>`;
+    <label class="shared-filter"><input type="checkbox" data-shared ${state.shared?'checked':''}>${t('仅看 Solid 同形图标','Shared Solid art only')}</label>`;
 }
 
 function toolbar() {
@@ -182,8 +184,25 @@ function frame(item, width, preset) {
   return resolveFrame(item.width / item.height, { canvas: preset, width });
 }
 
-function image(item, width, color = 'currentColor', preset) {
-  return toSvg(iconData[item.name], { width, canvas: preset, color });
+function image(item, width, color = 'currentColor', preset, variant = state.variant) {
+  return toSvg(getIconData(item.name, variant), { width, canvas: preset, color });
+}
+
+function variants(item) {
+  const descriptions = {
+    solid: t('实心 · 原稿细节','Solid · detailed artwork'),
+    outline: t('线框 · 圆角描边','Outline · rounded strokes'),
+    compact: t('简化 · 小尺寸优先','Compact · for small sizes'),
+  };
+  return `<div class="variant-options" role="group" aria-label="${t('图标风格','Icon style')}">
+    ${iconVariants.map(key => `<button data-variant="${key}" aria-pressed="${key === state.variant}" title="${descriptions[key]}">
+      ${item ? image(item, item.width, 'currentColor', undefined, key) : ''}${key[0].toUpperCase() + key.slice(1)}
+    </button>`).join('')}
+  </div>`;
+}
+
+function multicolor(item) {
+  return item.category === 'flags' && state.variant === 'solid';
 }
 
 function star(item) {
@@ -227,18 +246,19 @@ function pagination() {
 function snippet(item) {
   const tag = item.name;
   if (codeMode === 'svg') return image(item, previewWidth, color, canvas);
-  if (codeMode === 'json') return JSON.stringify(iconData[item.name], null, 2);
+  if (codeMode === 'json') return JSON.stringify(getIconData(item.name, state.variant), null, 2);
   const props = [
+    state.variant !== 'solid' && `variant="${state.variant}"`,
     canvas && `canvas="${canvas}"`,
     previewWidth !== frame(item, undefined, canvas).width && `size={${previewWidth}}`,
-    item.category !== 'flags' && `color="${color}"`,
+    !multicolor(item) && `color="${color}"`,
   ].filter(Boolean).join(' ');
   if (codeMode === 'dynamic') return `import { Icon } from '@ba/unit-icons/dynamic';\n\n<Icon name="${tag}" ${props} />`;
   return `import ${tag} from '@ba/unit-icons/icons/${tag}';\n\n<${tag} ${props} />`;
 }
 
 function inspector(item) {
-  const multi = item.category === 'flags';
+  const multi = multicolor(item);
   const chips = [...new Set([item.family, ...item.aliases].filter(Boolean))].slice(0,5);
   return `<div class="detail-head"><div>
     <h2>${esc(label(item))}</h2>
@@ -251,13 +271,14 @@ function inspector(item) {
       <span class="dimensions mono"></span>
     </div>
     <div class="adjust">
+      ${variants(item)}
       <div class="canvas-options" role="group" aria-label="${t('画布','Canvas')}">
         <button data-canvas="">${t('原始','Auto')}</button>
         ${Object.entries(iconCanvases).map(([id, ratio]) =>
           `<button data-canvas="${id}" title="${id} · ${ratio*24} × 24">${ratio}:1</button>`).join('')}
       </div>
       <label class="range"><span>${t('宽度','Width')}</span>
-      <input type="range" min="16" max="240" step="2" data-range="preview" value="${previewWidth}">
+      <input type="range" min="12" max="240" step="2" data-range="preview" value="${previewWidth}">
       <output class="mono">${previewWidth}px</output></label>
       ${multi?'':`<div class="palette"><span>${t('颜色','Color')}</span><div class="colors">
         ${colors.map(c=>`<button style="--swatch:${c}" data-color="${c}" aria-label="${c}" aria-pressed="${color===c}"></button>`).join('')}
@@ -276,7 +297,7 @@ function inspector(item) {
       <dt>${t('阵营','Faction')}</dt><dd>${t(...teams[item.faction])}</dd>
       <dt>${t('首次收录','Added in')}</dt><dd>v${item.since}</dd>
     </dl>
-    ${item.sameShape.map(name=>`<button class="sibling" data-search="${name}">${t('共用图形','Same shape')} · ${esc(iconMetadata[name].label)} ${mark('arrow',14)}</button>`).join('')}
+    ${item.sameShape.map(name=>`<button class="sibling" data-search="${name}">${t('Solid 同形','Same Solid art')} · ${esc(iconMetadata[name].label)} ${mark('arrow',14)}</button>`).join('')}
     ${chips.length?`<div class="tags">${chips.map(s=>`<button data-search="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}`;
 }
 
@@ -348,6 +369,7 @@ function refresh() {
   const count = ['category','role','faction','family','since','shared'].filter(k=>state[k]).length;
   $('filter').innerHTML = mark('filter') + t('筛选','Filters') + (count ? ' · '+count : '');
   $('toolbar').innerHTML = toolbar();
+  $('variants').innerHTML = variants();
   $('grid').style.setProperty('--size',tileWidth+'px');
   $('grid').innerHTML = grid();
   $('pagination').innerHTML = pagination();
@@ -365,7 +387,8 @@ function render() {
     return;
   }
   $('magnifier').innerHTML = mark('search',21);
-  $('q').placeholder = t('搜索型号、名称或组件名…', 'Search models, keywords or components…');
+  $('q').placeholder = t('搜索型号、名称…', 'Search icons…');
+  $('q').title = t('搜索型号、名称、组件名或素材键', 'Search by model, keyword, component or asset key');
   $('q').setAttribute('aria-label', t('搜索图标','Search icons'));
   $('q').maxLength = 150;
   $('pagination').setAttribute('aria-label',t('分页','Pages'));
@@ -377,7 +400,7 @@ function download(item) {
   const url = URL.createObjectURL(new Blob([svg], { type:'image/svg+xml;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = item.name + '.svg';
+  a.download = item.name + (state.variant === 'solid' ? '' : '-' + state.variant) + '.svg';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
@@ -420,6 +443,16 @@ document.addEventListener('click', event=>{
   if (!b) return;
   const d=b.dataset;
   if (d.category!==undefined) return change({category:d.category, role:'', family:''});
+  if (d.variant) {
+    if (state.variant === d.variant) return;
+    const container = b.closest('#variants, #inspector, #sheet');
+    state.variant = d.variant;
+    header();
+    refresh();
+    sync();
+    container.querySelector(`button[data-variant="${state.variant}"]`)?.focus({preventScroll:true});
+    return;
+  }
   if (d.canvas!==undefined) {
     canvas=d.canvas;
     previewWidth=frame(iconMetadata[state.icon], undefined, canvas).width;
@@ -448,7 +481,7 @@ document.addEventListener('click', event=>{
     case 'select': pick(d.name); break;
     case 'star': saveStar(d.name); break;
     case 'background': darkPreview=!darkPreview; updatePreview(); break;
-    case 'link': copy(new URL(href({icon:state.icon}), location.origin).href); break;
+    case 'link': copy(new URL(href({icon:state.icon,variant:state.variant}), location.origin).href); break;
     case 'download': download(iconMetadata[state.icon]); break;
     case 'copy': copy(snippet(iconMetadata[state.icon])); break;
     case 'close': sheet.close(); break;

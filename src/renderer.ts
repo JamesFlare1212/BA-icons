@@ -1,6 +1,9 @@
 import { resolveFrame, type FrameOptions } from './canvas.js';
 import type { IconName } from './catalog/index.js';
 
+export const iconVariants = ['solid', 'outline', 'compact'] as const;
+export type IconVariant = (typeof iconVariants)[number];
+
 export interface IconPath {
   readonly d: string;
   readonly fill?: string;
@@ -8,6 +11,7 @@ export interface IconPath {
 
 export interface IconData {
   readonly name: IconName;
+  readonly variant?: IconVariant;
   readonly viewBox: string;
   readonly width: 24 | 48;
   readonly height: 24;
@@ -29,7 +33,12 @@ export function toSvg(data: IconData, options: SvgOptions = {}): string {
     ? `style="aspect-ratio:${frame.aspectRatio}"`
     : `height="${escape(frame.height)}"`;
   const heading = title ? `role="img"><title>${escape(title)}</title>` : 'aria-hidden="true">';
+  const variant = data.variant === 'outline' || data.variant === 'compact' ? data.variant : undefined;
+  const paint = variant === 'outline'
+    ? `fill="none" stroke="${escape(color)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`
+    : `fill="${escape(color)}" fill-rule="evenodd"`;
+  const variantAttr = variant ? ` data-variant="${variant}"` : '';
   const paths = data.paths.map(({ d, fill }) =>
     `<path d="${escape(d)}"${fill ? ` fill="${escape(fill)}"` : ''}/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${escape(frame.width)}" ${size} viewBox="${escape(data.viewBox)}" fill="${escape(color)}" fill-rule="evenodd" data-icon="${escape(data.name)}" ${heading}${paths}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${escape(frame.width)}" ${size} viewBox="${escape(data.viewBox)}" ${paint} data-icon="${escape(data.name)}"${variantAttr} ${heading}${paths}</svg>`;
 }

@@ -1,9 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readArtwork } from './artwork.mjs';
+import { readArtwork, readVariants, verifyReview } from './artwork.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const artwork = join(root, 'artwork');
@@ -27,13 +26,7 @@ const roles = JSON.parse(readFileSync(join(root, 'metadata/roles.json'), 'utf8')
 
 function readIcon({ file, source, key: sourceKey, shape, name }) {
   const key = file.slice(0, -4);
-  const review = reviews[key + '.png'];
-  if (
-    !Array.isArray(review) ||
-    review.length !== 3 ||
-    !review.every((item) => typeof item === 'string' && item.trim()) ||
-    review[0] !== createHash('sha256').update(source).digest('hex')
-  ) throw new Error(`Missing or outdated two-round review for ${file}`);
+  verifyReview(file, reviews[key + '.png'], source);
 
   const folder = key.split('/')[0];
   const category = Object.hasOwn(categories, folder) && categories[folder];
@@ -60,6 +53,7 @@ function readIcon({ file, source, key: sourceKey, shape, name }) {
 }
 
 const icons = readArtwork().map(readIcon);
+const variants = readVariants(icons);
 const groups = Object.groupBy(icons, icon => icon.shape);
 if (
   icons.length !== Object.keys(reviews).length ||
@@ -93,20 +87,28 @@ function writeMetadata() {
   ].join('\n'));
 }
 
-function writeGeometry() {
+function writeGeometry(variant) {
   const drawings = {};
   const links = [];
   for (const { name, box: viewBox, path, shape, square } of icons) {
+    const width = square ? 24 : 48;
+    if (variant !== 'solid') {
+      drawings[name] = {
+        name, variant, viewBox: variants[name].viewBox, width, height: 24,
+        paths: [{ d: variants[name][variant] }],
+      };
+      continue;
+    }
     if (name !== shape) {
       links.push(`items.${name} = { ...items.${shape}, name: '${name}' };`);
       continue;
     }
     const paths = typeof path === 'string' ? [{ d: path }] : path.map(([fill, d]) => ({ fill, d }));
-    drawings[name] = { name, viewBox, width: square ? 24 : 48, height: 24, paths };
+    drawings[name] = { name, viewBox, width, height: 24, paths };
   }
-  write('geometry.ts', [
-    "import type { IconName } from './index.js';",
-    "import type { IconData } from '../renderer.js';",
+  write(`variants/${variant}.ts`, [
+    "import type { IconName } from '../index.js';",
+    "import type { IconData } from '../../renderer.js';",
     `const items: Record<IconName, IconData> = JSON.parse(${JSON.stringify(JSON.stringify(drawings))});`,
     ...links,
     'export const iconData: Readonly<typeof items> = items;',
@@ -122,18 +124,18 @@ function writeCatalog() {
   const batchSize = 40;
   const reexport = ({ name }) => `export { ${name} } from '../icons/${name}.js';`;
 
-  for (const folder of ['icons', 'categories', 'batches', 'shared'])
+  for (const folder of ['icons', 'categories', 'batches', 'shared', 'variants'])
     mkdirSync(join(catalog, folder), { recursive: true });
 
   for (const { name, box, path, square, shape } of icons) {
     const shared = groups[shape].length > 1;
-    const args = `'${box}', ${JSON.stringify(path)}${square ? ', 1' : ''}`;
+    const args = `'${box}', ${JSON.stringify(path)}, ${square ? 1 : 2}`;
     if (shared && name === shape)
       write(`shared/${shape}.ts`, `export const geometry = [${args}] as const;`);
     write(`icons/${name}.ts`, [
       "import { createIcon } from '../../createIcon.js';",
       ...(shared ? [`import { geometry } from '../shared/${shape}.js';`] : []),
-      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args});`,
+      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args}, ${JSON.stringify(variants[name])});`,
       `export default ${name};`,
     ].join('\n'));
   }
@@ -179,7 +181,7 @@ try {
   cpSync(join(root, 'tsconfig.json'), join(stage, 'tsconfig.json'));
   writeCatalog();
   writeMetadata();
-  writeGeometry();
+  for (const variant of ['solid', 'outline', 'compact']) writeGeometry(variant);
 
   for (const [format, type] of [['esm', 'module'], ['cjs', 'commonjs']]) {
     const outDir = join(dist, format);
@@ -189,12 +191,17 @@ try {
     ], { cwd: root, stdio: 'inherit' });
     writeFileSync(join(outDir, 'package.json'), JSON.stringify({ type, sideEffects: false }) + '\n');
   }
-  const { iconData, toSvg } = await import('../dist/esm/data.js');
-  const svgDir = join(dist, 'svg');
-  mkdirSync(svgDir);
-  writeFileSync(join(dist, 'data.json'), JSON.stringify(iconData) + '\n');
-  for (const item of Object.values(iconData))
-    writeFileSync(join(svgDir, item.name + '.svg'), toSvg(item) + '\n');
+  const { iconVariants, toSvg } = await import('../dist/esm/renderer.js');
+  mkdirSync(join(dist, 'data'));
+  for (const variant of iconVariants) {
+    const { iconData } = await import(`../dist/esm/catalog/variants/${variant}.js`);
+    const svgDir = join(dist, 'svg', variant === 'solid' ? '' : variant);
+    mkdirSync(svgDir, { recursive: true });
+    const file = variant === 'solid' ? 'data.json' : `data/${variant}.json`;
+    writeFileSync(join(dist, file), JSON.stringify(iconData) + '\n');
+    for (const item of Object.values(iconData))
+      writeFileSync(join(svgDir, item.name + '.svg'), toSvg(item) + '\n');
+  }
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }

@@ -6,6 +6,7 @@ import type { IconName } from './catalog/index.js';
 import { batches, batchFor, squareBatches } from './catalog/loaders.js';
 
 export type { IconName, IconName as UnitIconName, IconProps, IconProps as UnitIconProps };
+export type { IconVariant } from './renderer.js';
 export type DynamicIconProps = Omit<IconProps, 'name'> & {
   name: IconName;
   fallback?: ReactNode;
@@ -39,7 +40,7 @@ function lazyGlyph(name: IconName) {
 }
 
 export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
-  { name, fallback, canvas, size, ...props },
+  { name, fallback, canvas, size, variant, ...props },
   ref,
 ) {
   const valid = isIconName(name);
@@ -60,7 +61,7 @@ export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
   const Glyph = ready.get(name) ?? lazyGlyph(name);
   return (
     <Suspense fallback={slot}>
-      <Glyph ref={ref} canvas={canvas} size={size} {...props} />
+      <Glyph ref={ref} canvas={canvas} size={size} variant={variant} {...props} />
     </Suspense>
   );
 });

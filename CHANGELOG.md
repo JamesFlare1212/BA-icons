@@ -1,5 +1,14 @@
 # 更新记录
 
+## 3.0.0
+
+- 全部 1,472 个名称均提供 Solid、Outline 和 Compact，共 4,416 份 SVG。新增的 2,944 份独立手稿均有放大及深浅底实尺两轮评审。
+- React 组件与动态加载器支持 `variant`。原有导入和默认外观保持不变。每个组件包含自己的三款图形。
+- `getIconData(name, variant)` 支持选款。`data` 入口现在包含三套图形，可从 `data/solid`、`data/outline` 或 `data/compact` 单独加载。`iconData` 和 `data.json` 仍为 Solid。
+- [图标库](https://jamesflare1212.github.io/BA-icons/)支持整页换款、实尺对照和带风格的分享链接。[下载页](https://jamesflare1212.github.io/BA-icons/?view=docs#svg)提供分款 JSON。ZIP 中的 SVG 改为按风格分目录，自动解压脚本需更新路径。
+
+![三种手绘风格对照](docs/styles.svg)
+
 ## 2.4.0
 
 - 提供 1,472 份独立 SVG、完整的 `data.json` 和不依赖 React 的 `data`、`renderer` 入口。React 调整为可选的同级依赖。

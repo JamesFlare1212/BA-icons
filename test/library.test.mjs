@@ -10,7 +10,7 @@ import * as icons from '@ba/unit-icons';
 import { iconNames } from '@ba/unit-icons/catalog';
 import { Icon, isIconName, preloadIcon } from '@ba/unit-icons/dynamic';
 import { iconMetadata, searchIcons } from '@ba/unit-icons/metadata';
-import { getIconData, iconData, toSvg } from '@ba/unit-icons/data';
+import { getIconData, iconData, iconVariants, toSvg } from '@ba/unit-icons/data';
 
 const require = createRequire(import.meta.url);
 const common = require('@ba/unit-icons');
@@ -43,6 +43,55 @@ test('standalone SVG, JSON and non-React imports match all published paths and c
   assert.ok(!safe.includes(' data-test="'));
 });
 
+test('all three variants match their reviewed artwork in React, SVG and isolated data entries', async () => {
+  assert.deepEqual(iconVariants, ['solid', 'outline', 'compact']);
+  assert.equal(icons.iconVariants, iconVariants);
+  const cjs = require('@ba/unit-icons/data');
+  for (const variant of iconVariants) {
+    const entry = '@ba/unit-icons/data/' + variant;
+    const { iconData: records } = await import(entry);
+    assert.deepEqual(require(entry + '.json'), records);
+    const commonData = require(entry).iconData;
+    assert.deepEqual(Object.keys(records).sort(), names.toSorted());
+    for (const name of names) {
+      const data = getIconData(name, variant);
+      assert.equal(data, records[name]);
+      assert.equal(cjs.getIconData(name, variant), commonData[name]);
+      const file = require.resolve(`@ba/unit-icons/svg/${variant}/${name}.svg`);
+      const svg = (await readFile(file, 'utf8')).trim();
+      assert.equal(svg, toSvg(data));
+      const react = renderToStaticMarkup(h(icons[name], { variant }));
+      assert.equal(react, renderToStaticMarkup(h(common[name], { variant })));
+      assert.ok(!react.includes(' variant='));
+      if (variant === 'solid') {
+        assert.equal(data, iconData[name]);
+        assert.equal(react, renderToStaticMarkup(h(icons[name])));
+        continue;
+      }
+      const source = await readFile(new URL(`../variants/${variant}/${name}.svg`, import.meta.url), 'utf8');
+      assert.equal(data.variant, variant);
+      assert.equal(data.width, iconMetadata[name].width);
+      assert.notDeepEqual(data.paths, iconData[name].paths);
+      assert.ok(source.includes(`viewBox="${data.viewBox}"`));
+      for (const markup of [svg, react]) {
+        assert.ok(markup.includes(`data-variant="${variant}"`));
+        assert.ok(markup.includes(`viewBox="${data.viewBox}"`));
+        assert.deepEqual(markup.match(/<path [^/>]+/g), source.match(/<path [^/>]+/g));
+        if (variant === 'outline') {
+          assert.match(markup, /fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/);
+        } else {
+          assert.match(markup, /fill="currentColor" fill-rule="evenodd"/);
+          assert.ok(!markup.includes(' stroke='));
+        }
+      }
+    }
+  }
+  for (const value of ['missing', 'constructor', '__proto__', null, ['compact']])
+    assert.equal(getIconData(names[0], value), undefined);
+  const outline = getIconData('FlagUsaIcon', 'outline');
+  assert.ok(toSvg(outline, { color: '" onload="alert(1)' }).includes('stroke="&quot; onload=&quot;alert(1)"'));
+});
+
 test('search preserves source keys and disambiguates mixed alphabets, roles and variants', () => {
   assert.deepEqual(Object.keys(iconMetadata).sort(), names.toSorted());
   for (const [key, name] of Object.entries(manifest.names)) {
@@ -63,26 +112,30 @@ test('search preserves source keys and disambiguates mixed alphabets, roles and 
   assert.deepEqual(require('@ba/unit-icons/metadata').searchIcons('Javelin'), searchIcons('Javelin'));
 });
 
-test('both output packages preserve the sideEffects flag for tree shaking', async () => {
+test('both builds preserve tree shaking and avoid undeclared CSS type dependencies', async () => {
   const esm = import.meta.resolve('@ba/unit-icons');
   const cjs = pathToFileURL(require.resolve('@ba/unit-icons'));
   for (const entry of [esm, cjs]) {
     const metadata = new URL('package.json', entry);
     const { sideEffects } = JSON.parse(await readFile(metadata, 'utf8'));
     assert.equal(sideEffects, false, metadata.href);
+    const types = await readFile(new URL('createIcon.d.ts', entry), 'utf8');
+    assert.doesNotMatch(types, /['"]csstype['"]/);
   }
 });
 
 test('lazy placeholders reserve the same square and wide frames as the icons', async () => {
   for (const [name, height] of [['UiFuelIcon', 36], ['AmmoAim9MIcon', 18], ['FlagMixedIcon', 18]]) {
-    const props = { name, size: 36 };
+    const props = { name, size: 36, variant: 'outline' };
     const pending = renderToStaticMarkup(h(Icon, props));
     assert.ok(pending.includes(`data-pending-icon="${name}"`));
+    assert.ok(!pending.includes('variant='));
     assert.ok(pending.includes(`width="36" height="${height}"`));
     await preloadIcon(name);
     const ready = renderToStaticMarkup(h(Icon, props));
     assert.ok(ready.includes(`width="36" height="${height}"`));
     assert.ok(ready.includes(`data-icon="${name}"`));
+    assert.ok(ready.includes('data-variant="outline"'));
   }
 });
 
@@ -106,6 +159,19 @@ test('canvas presets size lazy placeholders and static graphics without leaking 
     assert.equal(ready, renderToStaticMarkup(h(icons[name], props)));
   }
   assert.match(renderToStaticMarkup(h(icons.UiFuelIcon, { canvas: 'wide', size: 90 })), /width="90" height="30"/);
+});
+
+test('wide frames enlarge long drawings without stretching or changing the default size', () => {
+  for (const name of ['AmmoTomahawkIcon', 'Weapon2A72Icon']) {
+    for (const variant of ['outline', 'compact']) {
+      const data = getIconData(name, variant);
+      assert.equal(data.viewBox, '0 6 48 12');
+      assert.match(toSvg(data), /width="48" height="24"/);
+      const wide = renderToStaticMarkup(h(icons[name], { variant, canvas: 'extra-wide' }));
+      assert.match(wide, /width="96" height="24"/);
+      assert.match(wide, /viewBox="0 6 48 12" preserveAspectRatio="xMidYMid meet"/);
+    }
+  }
 });
 
 test('shared drawings retain independent names, imports and accessible identities', () => {
@@ -170,6 +236,10 @@ test('both export maps resolve every component, subpath and dynamic batch', asyn
     assert.equal(cjs[name], common[name]);
     assert.equal(await preloadIcon(name), esm.default);
     assert.equal(await dynamic.preloadIcon(name), cjs.default);
+    for (const variant of ['outline', 'compact']) {
+      const props = { variant, size: 32, color: 'rebeccapurple', style: { opacity: 0.9 } };
+      assert.equal(renderToStaticMarkup(h(Icon, { name, ...props })), renderToStaticMarkup(h(esm.default, props)));
+    }
     assert.equal(esm.default.displayName, name);
     const svg = renderToStaticMarkup(h(esm.default));
     assert.equal(svg, renderToStaticMarkup(h(cjs.default)));

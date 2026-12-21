@@ -1,9 +1,9 @@
 {
   "name": "@ba/unit-icons",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "homepage": "https://jamesflare1212.github.io/BA-icons/",
   "private": true,
-  "description": "Hand-drawn React SVG icons for Broken Arrow units, weapons, ammunition, interface symbols and flags.",
+  "description": "Broken Arrow icons in three hand-drawn styles for SVG, React and framework-independent rendering.",
   "keywords": [
     "react",
     "svg",
@@ -18,6 +18,7 @@
     "dist/cjs",
     "dist/svg",
     "dist/data.json",
+    "dist/data",
     "docs/*.svg",
     "icons.json",
     "NOTICE.md"
@@ -125,8 +126,22 @@
       },
       "default": "./dist/esm/renderer.js"
     },
+    "./data/*": {
+      "import": {
+        "types": "./dist/esm/catalog/variants/*.d.ts",
+        "default": "./dist/esm/catalog/variants/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/catalog/variants/*.d.ts",
+        "default": "./dist/cjs/catalog/variants/*.js"
+      },
+      "default": "./dist/esm/catalog/variants/*.js"
+    },
     "./svg/*.svg": "./dist/svg/*.svg",
+    "./svg/solid/*.svg": "./dist/svg/*.svg",
     "./data.json": "./dist/data.json",
+    "./data/solid.json": "./dist/data.json",
+    "./data/*.json": "./dist/data/*.json",
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"
   },

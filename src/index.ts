@@ -1,5 +1,6 @@
 export * from './catalog/exports.js';
 export * from './canvas.js';
+export { iconVariants } from './renderer.js';
 export type { IconCategory } from './catalog/index.js';
 export {
   createIcon,
