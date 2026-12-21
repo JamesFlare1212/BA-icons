@@ -1,5 +1,3 @@
 node_modules/
 dist/
 *.tgz
-__pycache__/
-icon-audit.json

@@ -1,95 +1,125 @@
-# BA Icons · 断箭单位图标
+# BA Icons · 断箭图标库
 
-672 个单色 React SVG 单位图标。每个组件有独立名称、TypeScript 类型和可转发的 SVG ref，默认继承文字颜色。没有运行时图片请求、字体或模型依赖。
+**1,466 个手写 SVG 图标**，支持 React 18.3 和 19、TypeScript、ESM、CommonJS 和服务端渲染。图标随组件加载，无需请求图片或字体。
+
+![Su-57、Ka-52、T-90M、S-400、F-22、AH-64、M1A2 和 Patriot PAC-2](docs/units.svg)
 
 ## 安装
 
-在已有 React 18.3 或 19 的项目中执行以下命令。
+在 React 项目中直接从 GitHub 安装，需要 Node.js 22 或更新版本。
 
 ```sh
-npm install github:JamesFlare1212/BA-icons
+pnpm add github:JamesFlare1212/BA-icons
 ```
 
-Git 安装由 npm 的 `prepare` 脚本生成组件及类型声明。导入时使用包名 `@ba/unit-icons`。也可以用 `npm install ./ba-unit-icons-1.3.0.tgz` 安装本地打包文件。
+安装后使用包名 `@ba/unit-icons` 导入组件。
 
-## 已知型号
+<details>
+<summary>pnpm 提示不允许运行构建脚本时怎么办？</summary>
+
+从 GitHub 安装时，`prepare` 会构建组件和类型声明。若出现 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，核对仓库和提交后，将提示中带提交哈希的条目加入项目 `pnpm-workspace.yaml` 的 `onlyBuiltDependencies`，再运行上面的安装命令。
+
+</details>
+
+## 按用途选择入口
+
+固定图标直接从 `icons/组件名` 导入。单图标入口只引用该图标和公共渲染代码，支持默认导出和具名导出。
 
 ```tsx
 import RuSu57Icon from '@ba/unit-icons/icons/RuSu57Icon';
-import UsPatriotPac2Icon from '@ba/unit-icons/icons/UsPatriotPac2Icon';
 
-export function Units() {
+export function Aircraft() {
+  return <RuSu57Icon size="2em" color="royalblue" title="Su-57" />;
+}
+```
+
+![Su-57 分别以 32 × 16、48 × 24、56 × 28 和 96 × 48 渲染](docs/sizes.svg)
+
+需要同一类的多个图标时，从 `@ba/unit-icons/categories/分类名` 具名导入。支持 tree shaking 的打包工具可以移除未使用的组件。包根保留全部具名导出，也包含动态加载器，部分工具会额外生成动态分包。
+
+| 图标 | 数量 | 分类名 |
+| --- | ---: | --- |
+| [单位与徽记](artwork/thumbnails) | 672 | `units` |
+| [武器与挂架](artwork/weapons) | 531 | `weapons` |
+| [弹药](artwork/ammo) | 150 | `ammo` |
+| [属性与指令](artwork/icons) | 90 | `attributes` |
+| [界面控件](artwork/chrome) | 17 | `controls` |
+| [旗帜](artwork/flags) | 6 | `flags` |
+
+```tsx
+import { UiAbilityRadarIcon, UiFuelIcon } from '@ba/unit-icons/categories/attributes';
+import { WeaponInfM4A1Icon } from '@ba/unit-icons/categories/weapons';
+import { FlagUsaIcon } from '@ba/unit-icons/categories/flags';
+
+export function Equipment() {
   return (
-    <div>
-      <RuSu57Icon size={56} title="Su-57" />
-      <UsPatriotPac2Icon width={48} height={24} aria-label="Patriot PAC-2" />
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <UiAbilityRadarIcon title="雷达" />
+      <UiFuelIcon title="燃料" />
+      <WeaponInfM4A1Icon title="M4A1" />
+      <FlagUsaIcon title="美国" />
     </div>
   );
 }
 ```
 
-固定型号推荐使用上面的单图标路径，同时支持默认导出和具名导出。也可以从包根统一导入。由于包根同时导出动态加载器，部分打包工具会保留全部图标。对体积敏感时请使用单图标路径。
+![属性与界面控件、弹药、武器和六款彩色旗帜](docs/equipment.svg)
+
+## 按名称查找和加载
+
+`@ba/unit-icons/catalog` 只提供分组名称清单和类型。选图器可以先读取 `iconNames`，再用 `@ba/unit-icons/dynamic` 加载需要的分组。
 
 ```tsx
-import { RuSu57Icon } from '@ba/unit-icons';
+import { iconNames, type IconCategory, type IconName } from '@ba/unit-icons/catalog';
+import { Icon, isIconName, preloadIcon } from '@ba/unit-icons/dynamic';
 
-<RuSu57Icon size="2em" color="royalblue" aria-label="Su-57" />;
-```
-
-## 从数据选择型号
-
-```tsx
-import { UnitIcon, isUnitIconName, preloadUnitIcon } from '@ba/unit-icons/dynamic';
-
-export function Silhouette({ name }: { name: unknown }) {
-  if (!isUnitIconName(name)) return null;
-  return <UnitIcon name={name} size={40} />;
+export function Choices({ category }: { category: IconCategory }) {
+  return (
+    <select aria-label="选择图标">
+      {iconNames[category].map(name => <option key={name}>{name}</option>)}
+    </select>
+  );
 }
 
-export async function warmUp() {
-  await preloadUnitIcon('RuSu57Icon');
+export function Preview({ name }: { name: unknown }) {
+  if (!isIconName(name)) return null;
+  return <Icon name={name} size={48} title={name} />;
+}
+
+export function warmUp(name: IconName<'weapons'>) {
+  return preloadIcon(name);
 }
 ```
 
-`UnitIcon` 也从包根导出。仅需动态查找时使用 `@ba/unit-icons/dynamic`，按需加载 16 个本地分组中的对应模块。`isUnitIconName` 缩窄未知字符串的类型。`preloadUnitIcon` 返回组件并预热同组图标。首次异步加载时占用与图标相同尺寸的 SVG 空位，传 `fallback` 可自定义占位。服务端渲染优先使用具名导入，或提前等待 `preloadUnitIcon`。
+`IconName` 包含全部组件名，`IconName<'units'>` 只包含单位名。动态组件在加载期间预留同尺寸空间，可传入 `fallback`。服务端渲染可直接导入组件，或先等待 `preloadIcon(name)`。
 
-组件名与原始缩略图键的对应见 [icons.json](icons.json)。其中 `RU_SU57-Label` 对应 `RuSu57Icon`。动态调用使用组件名，应用负责从游戏单位 ID 和实际配装解析该名称。部分型号共用剪影，建议同时保留型号文本。
+原始文件名与组件名的对应关系见 [icons.json](icons.json)。单位保留原键，如 `RU_SU57-Label` 对应 `RuSu57Icon`。其他图标使用相对 `public/assets` 的路径并去掉末尾的 `.png`，如 `icons/Fuel` 对应 `UiFuelIcon`。
 
-## 接口
+## 尺寸、颜色与无障碍
 
-| 属性                          | 行为                                                                         |
-| ----------------------------- | ---------------------------------------------------------------------------- |
-| `size`                        | 数字或 CSS 长度。默认宽 48，高 24，按 2:1 预留空间，剪影按原比例居中         |
-| `width`、`height`             | 分别覆盖默认宽高                                                             |
-| `color`、`className`、`style` | 默认 `currentColor`，可直接设置颜色或交给 CSS                                |
-| `title`                       | 生成 SVG 标题和唯一的可访问名称。显式 `aria-label` 或 `aria-labelledby` 优先 |
-| `ref`                         | 指向实际的 `SVGSVGElement`                                                   |
-| `name`、`fallback`            | 动态组件使用，名称类型为 `UnitIconName`                                      |
+- `size` 为宽度，支持数字和 CSS 长度。方形图标默认 24 × 24，宽图标默认 48 × 24。可用 `width` 和 `height` 覆盖尺寸，图形等比居中。
+- 1,460 个单色图标使用 `currentColor`，可通过 `color`、`className` 或 `style` 着色。6 个旗帜保留分层配色。
+- 传入 `title` 可提供可访问名称，显式的 `aria-label` 或 `aria-labelledby` 优先。无名称的图标默认用于装饰。按钮应在按钮上提供操作名称。
+- `ref` 指向 `SVGSVGElement`。包根导出 `IconProps`、`IconComponent`、`DynamicIconProps`、`IconCategory` 和 `IconName`。
 
-组件接受其余原生 SVG 属性，图标路径由组件提供。无标题或名称时默认作为装饰图形，读屏会跳过。图标按钮应在按钮上说明操作。可从包根导入 `UnitIconComponent`、`UnitIconProps`、`UnitIconName` 和 `DynamicUnitIconProps`。
+小图适合识别轮廓。要辨认徽章文字、孔位或细桨叶，建议放大并保留型号文本。
 
-## 构建与检查
+![游骑兵 M240 徽记在 32、48、72 和 236 像素宽时的效果](docs/details.svg)
 
-使用 Node.js 22 或更高版本，在仓库根目录执行以下命令。
+## 从 1.x 升级
 
-```sh
-npm ci
-npm test
-npm pack
-```
+原有 672 个组件名、单图标路径和 `UnitIcon` 系列接口继续可用。若应用遍历旧清单来展示单位，请改用 `iconNames.units`。所有剪影和留白均已重绘，依赖具体路径或 `viewBox` 的视觉快照需要更新。
 
-测试构建 ESM 和 CommonJS 及对应类型，核对 672 份具名、子路径、动态导出和服务端渲染。打包白名单只包含编译文件、清单和说明文件。React 是 peer dependency。已在独立项目验证 React 18.3.1、19.3.1 和 TypeScript 的 NodeNext、Bundler 解析。
+## 开发
 
-## 更新剪影
-
-构建不需要 Python 或游戏文件。仅重新生成时需要 Python 3.11 以上和指定版本的 [BA-ReCard](https://github.com/JohnJinHM/BA-ReCard/tree/7764fc33ab41790e36182222bbbb0372a6fbb242/public/assets/thumbnails) 仓库。
+使用 Node.js 22 或更新版本。仓库保留 npm 锁文件，可用 `npm ci` 按锁文件安装。
 
 ```sh
-python -m pip install Pillow==13.0.0 vtracer==1.0.0 resvg-py==0.5.0
-python scripts/import-unit-icons.py ../BA-ReCard --audit icon-audit.json
-npm test
+pnpm test
+pnpm run examples
+pnpm pack
 ```
 
-[导入器](scripts/import-unit-icons.py) 校验 672 份 PNG 的固定摘要，以亮度乘透明度提取白色前景，消除阴影并恢复内部刻线。默认在三倍尺寸拟合轮廓。5 个特殊图标单独调参，6 个小尺寸原图保留[手工修正路径](scripts/outline-corrections.json)。所有图标均已对照原图、152 × 76、56 × 28 和 32 × 16 渲染逐项复核。更新源图后重新检查小尺寸内孔、边线及长宽比。当前审核分数衡量各尺寸白色前景的归一化绝对误差，不能与二值交并比直接比较。
+[手写 SVG](artwork) 是唯一图形来源。新增或修改时，先放大对照原稿，再按实际尺寸检查深浅背景下的轮廓、开孔和留白。两轮通过后，同步提交 SVG、[评审记录](artwork/reviews.json) 和名称清单。评审记录按原始 PNG 路径索引，保存 SVG 的 SHA-256（UTF-8、LF）及两轮记录。本批图标由 AI 代理逐图目视复核。
 
-游戏材料和上游项目声明见 [NOTICE.md](NOTICE.md)。
+构建会校验路径和评审记录。构建后用 `pnpm run examples` 刷新图例。素材来源与许可见 [NOTICE.md](NOTICE.md)。

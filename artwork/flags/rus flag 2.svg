@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="FlagRusWavingIcon" viewBox="10 4 124 100" fill="currentColor" fill-rule="evenodd">
+  <path d="M16 49C38 43 61 36 82 12L99 25C77 49 53 51 32 61Z" fill="#f5f7fa"/>
+  <path d="M32 61C53 51 77 49 99 25L113 36C95 60 67 66 43 75Z" fill="#1553ad"/>
+  <path d="M43 75C67 66 95 60 113 36L128 50C107 54 101 75 79 82L51 95Q49 82 43 75Z" fill="#cf3025"/>
+  <path d="M32 61L43 75L62 68L49 55ZM93 31L99 25L113 36L108 42Z" fill="#13264a"/>
+  <path d="M43 75L62 68L69 86L51 95Q49 82 43 75Z" fill="#a41f1e"/>
+</svg>

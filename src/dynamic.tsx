@@ -1,65 +1,54 @@
 'use client';
 
 import { forwardRef, lazy, Suspense, type LazyExoticComponent, type ReactNode } from 'react';
-import type { UnitIconComponent, UnitIconProps } from './createUnitIcon.js';
-import { batches, batchFor, type UnitIconName } from './generated/batches.js';
+import { iconFrame, type IconComponent, type IconProps } from './createIcon.js';
+import type { IconName } from './catalog/index.js';
+import { batches, batchFor, squareBatches } from './catalog/loaders.js';
 
-export type { UnitIconName, UnitIconProps };
-export type DynamicUnitIconProps = Omit<UnitIconProps, 'name'> & {
-  name: UnitIconName;
-  /** Overrides the same-size SVG placeholder while the chunk is loading. */
+export type { IconName, IconName as UnitIconName, IconProps, IconProps as UnitIconProps };
+export type DynamicIconProps = Omit<IconProps, 'name'> & {
+  name: IconName;
   fallback?: ReactNode;
 };
 
-const lazyIcons = new Map<UnitIconName, LazyExoticComponent<UnitIconComponent>>();
-const ready = new Map<UnitIconName, UnitIconComponent>();
+const lazyIcons = new Map<IconName, LazyExoticComponent<IconComponent>>();
+const ready = new Map<IconName, IconComponent>();
 
-/** Narrow a string from an API or the icon manifest before rendering it. */
-export function isUnitIconName(name: unknown): name is UnitIconName {
+export function isIconName(name: unknown): name is IconName {
   return typeof name === 'string' && Object.hasOwn(batchFor, name);
 }
 
-/** Warm one local chunk. A subsequent render can use it synchronously. */
-export async function preloadUnitIcon(name: UnitIconName): Promise<UnitIconComponent> {
-  if (!isUnitIconName(name)) throw new TypeError('Unknown unit icon');
+export async function preloadIcon(name: IconName): Promise<IconComponent> {
+  if (!isIconName(name)) throw new TypeError('Unknown icon');
   const existing = ready.get(name);
   if (existing) return existing;
   const batch = await batches[batchFor[name]]();
   for (const [key, glyph] of Object.entries(batch)) {
-    if (isUnitIconName(key)) ready.set(key, glyph);
+    if (isIconName(key)) ready.set(key, glyph);
   }
   return ready.get(name)!;
 }
 
-function lazyGlyph(name: UnitIconName) {
+function lazyGlyph(name: IconName) {
   let icon = lazyIcons.get(name);
   if (!icon) {
-    icon = lazy(async () => ({ default: await preloadUnitIcon(name) }));
+    icon = lazy(async () => ({ default: await preloadIcon(name) }));
     lazyIcons.set(name, icon);
   }
   return icon;
 }
 
-/** Load an icon by its exported component name, without a full registry. */
-export const UnitIcon = forwardRef<SVGSVGElement, DynamicUnitIconProps>(function UnitIcon(
-  {
-    name,
-    size = 48,
-    width = size,
-    height = typeof width === 'number' ? width / 2 : undefined,
-    style,
-    fallback,
-    ...props
-  },
+export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
+  { name, fallback, size, ...props },
   ref,
 ) {
+  const valid = isIconName(name);
+  const ratio = valid && squareBatches.includes(batchFor[name]) ? 1 : 2;
   const slot =
     fallback === undefined ? (
       <svg
         {...props}
-        width={width}
-        height={height}
-        style={{ aspectRatio: '2 / 1', ...style }}
+        {...iconFrame(ratio, { ...props, size })}
         focusable="false"
         aria-hidden="true"
         data-pending-icon={name}
@@ -67,12 +56,19 @@ export const UnitIcon = forwardRef<SVGSVGElement, DynamicUnitIconProps>(function
     ) : (
       fallback
     );
-  if (!isUnitIconName(name)) return <>{slot}</>;
+  if (!valid) return <>{slot}</>;
   const Glyph = ready.get(name) ?? lazyGlyph(name);
   return (
     <Suspense fallback={slot}>
-      <Glyph ref={ref} width={width} height={height} style={style} {...props} />
+      <Glyph ref={ref} size={size} {...props} />
     </Suspense>
   );
 });
-UnitIcon.displayName = 'UnitIcon';
+Icon.displayName = 'Icon';
+
+export {
+  Icon as UnitIcon,
+  isIconName as isUnitIconName,
+  preloadIcon as preloadUnitIcon,
+  type DynamicIconProps as DynamicUnitIconProps,
+};

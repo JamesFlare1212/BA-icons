@@ -1,8 +1,12 @@
-# Unit silhouette sources
+# Icon sources
 
-The React icon package contains monochrome vector outlines redrawn
-from the in-game unit thumbnail PNGs distributed by JohnJinHM/BA-ReCard.
-[BA-ReCard unit thumbnails](https://github.com/JohnJinHM/BA-ReCard/tree/7764fc33ab41790e36182222bbbb0372a6fbb242/public/assets/thumbnails)
+The hand-drawn SVGs use the unit thumbnails, interface symbols, weapons,
+ammunition and flags distributed in
+[BA-ReCard assets](https://github.com/JohnJinHM/BA-ReCard/tree/7764fc33ab41790e36182222bbbb0372a6fbb242/public/assets).
+
+The pinned `weapons/KH31P.png` contains corrupted pixel data. The drawing
+for `WeaponKh31PIcon` follows the [last intact image in the parent revision](https://github.com/JohnJinHM/BA-ReCard/blob/b10428b5f3dfceef90b4bf4f57f5b01b57f32a1d/public/assets/weapons/KH31P.png).
+The asset key and source inventory still refer to the pinned revision.
 
 Broken Arrow, its maps, unit names, designs, images and other game
 materials belong to their respective rights holders. The following

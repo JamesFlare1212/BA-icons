@@ -1,4 +1,9 @@
-export * from './generated/index.js';
-export { createUnitIcon, type UnitIconProps, type UnitIconComponent } from './createUnitIcon.js';
-export type { UnitIconName } from './generated/batches.js';
-export { UnitIcon, isUnitIconName, preloadUnitIcon, type DynamicUnitIconProps } from './dynamic.js';
+export * from './catalog/exports.js';
+export type { IconCategory } from './catalog/index.js';
+export {
+  createIcon,
+  createIcon as createUnitIcon,
+  type IconComponent,
+  type IconComponent as UnitIconComponent,
+} from './createIcon.js';
+export * from './dynamic.js';

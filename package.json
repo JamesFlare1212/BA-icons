@@ -1,8 +1,8 @@
 {
   "name": "@ba/unit-icons",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Accessible React SVG silhouettes for Broken Arrow units and loadouts.",
+  "description": "Hand-drawn React SVG icons for Broken Arrow units, weapons, ammunition, interface symbols and flags.",
   "keywords": [
     "react",
     "svg",
@@ -13,7 +13,9 @@
   "type": "module",
   "sideEffects": false,
   "files": [
-    "dist",
+    "dist/esm",
+    "dist/cjs",
+    "docs/*.svg",
     "icons.json",
     "NOTICE.md"
   ],
@@ -45,22 +47,45 @@
     },
     "./icons/*": {
       "import": {
-        "types": "./dist/esm/icons/*.d.ts",
-        "default": "./dist/esm/icons/*.js"
+        "types": "./dist/esm/catalog/icons/*.d.ts",
+        "default": "./dist/esm/catalog/icons/*.js"
       },
       "require": {
-        "types": "./dist/cjs/icons/*.d.ts",
-        "default": "./dist/cjs/icons/*.js"
+        "types": "./dist/cjs/catalog/icons/*.d.ts",
+        "default": "./dist/cjs/catalog/icons/*.js"
       },
-      "default": "./dist/esm/icons/*.js"
+      "default": "./dist/esm/catalog/icons/*.js"
+    },
+    "./categories/*": {
+      "import": {
+        "types": "./dist/esm/catalog/categories/*.d.ts",
+        "default": "./dist/esm/catalog/categories/*.js"
+      },
+      "require": {
+        "types": "./dist/cjs/catalog/categories/*.d.ts",
+        "default": "./dist/cjs/catalog/categories/*.js"
+      },
+      "default": "./dist/esm/catalog/categories/*.js"
+    },
+    "./catalog": {
+      "import": {
+        "types": "./dist/esm/catalog/index.d.ts",
+        "default": "./dist/esm/catalog/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/catalog/index.d.ts",
+        "default": "./dist/cjs/catalog/index.js"
+      },
+      "default": "./dist/esm/catalog/index.js"
     },
     "./icons.json": "./icons.json",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json --outDir dist/esm && tsc -p tsconfig.build.json --module CommonJS --outDir dist/cjs && node scripts/entries.mjs",
-    "test": "npm run build && node --test scripts/library.test.mjs",
-    "prepare": "npm run build"
+    "build": "node scripts/build.mjs",
+    "examples": "node scripts/examples.mjs",
+    "test": "node scripts/build.mjs && node --test test/library.test.mjs",
+    "prepare": "node scripts/build.mjs"
   },
   "peerDependencies": {
     "react": "^18.3.0 || ^19.0.0"

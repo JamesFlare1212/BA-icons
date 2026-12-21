@@ -1,0 +1,148 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const artwork = join(root, 'artwork');
+const dist = join(root, 'dist');
+const stage = join(dist, '.build');
+const catalog = join(stage, 'src/catalog');
+const categories = {
+  thumbnails: 'units',
+  weapons: 'weapons',
+  ammo: 'ammo',
+  icons: 'attributes',
+  chrome: 'controls',
+  flags: 'flags',
+};
+const frame = /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" data-icon="([A-Z][a-zA-Z0-9]+Icon)" viewBox="(-?\d+ -?\d+ [1-9]\d* [1-9]\d*)" fill="currentColor" fill-rule="evenodd">$/;
+const layer = /^<path d="((?: *[Mm][0-9lLcCsSqQtTvVhHaA .,+-]+[zZ])+)"(?: fill="(#[0-9a-fA-F]{6})")?\/>$/;
+
+const { names } = JSON.parse(readFileSync(join(root, 'icons.json'), 'utf8'));
+const reviews = JSON.parse(readFileSync(join(artwork, 'reviews.json'), 'utf8'));
+const files = readdirSync(artwork, { recursive: true })
+  .filter((file) => file.endsWith('.svg'))
+  .map((file) => file.replaceAll('\\', '/'))
+  .sort();
+
+function readIcon(file) {
+  const source = readFileSync(join(artwork, file), 'utf8').replaceAll('\r\n', '\n');
+  const key = file.slice(0, -4);
+  const review = reviews[key + '.png'];
+  if (
+    !Array.isArray(review) ||
+    review.length !== 3 ||
+    !review.every((item) => typeof item === 'string' && item.trim()) ||
+    review[0] !== createHash('sha256').update(source).digest('hex')
+  ) throw new Error(`Missing or outdated two-round review for ${file}`);
+
+  const folder = key.split('/')[0];
+  const category = Object.hasOwn(categories, folder) && categories[folder];
+  const lines = source.trim().split('\n');
+  const match = frame.exec(lines.shift());
+  if (!category || !match || lines.pop() !== '</svg>')
+    throw new Error(`Invalid SVG frame or category in ${file}`);
+  const [, name, box] = match;
+  if (names[key.replace(/^thumbnails\//, '')] !== name || name === 'UnitIcon')
+    throw new Error(`Check the public name for ${file} in icons.json`);
+
+  const flag = category === 'flags';
+  if (flag ? lines.length < 2 : lines.length !== 1)
+    throw new Error(`Expected one silhouette or a layered flag in ${file}`);
+  const paths = lines.map((line) => {
+    const path = layer.exec(line.trim());
+    if (!path || !path[1].startsWith('M') || Boolean(path[2]) !== flag)
+      throw new Error(`Invalid path or fill in ${file}`);
+    return [path[2], path[1]];
+  });
+  const [, , width, height] = box.split(' ');
+  const square = (category === 'attributes' || category === 'controls') && width === height;
+  return { category, name, box, path: flag ? paths : paths[0][1], square };
+}
+
+const icons = files.map(readIcon);
+if (
+  icons.length !== Object.keys(names).length ||
+  icons.length !== Object.keys(reviews).length ||
+  new Set(icons.map(({ name }) => name.toLowerCase())).size !== icons.length
+) throw new Error('The artwork, reviews and public icon names must match one to one');
+
+function write(file, content) {
+  writeFileSync(join(catalog, file), content + '\n');
+}
+
+function writeCatalog() {
+  const iconNames = {};
+  const batchFor = {};
+  const batches = [];
+  const squareBatches = [];
+  const barrel = [];
+  const batchSize = 40;
+  const reexport = ({ name }) => `export { ${name} } from '../icons/${name}.js';`;
+
+  for (const folder of ['icons', 'categories', 'batches'])
+    mkdirSync(join(catalog, folder), { recursive: true });
+
+  for (const { name, box, path, square } of icons) {
+    write(`icons/${name}.ts`, [
+      "import { createIcon } from '../../createIcon.js';",
+      `export const ${name} = createIcon('${name}', '${box}', ${JSON.stringify(path)}${square ? ', 1' : ''});`,
+      `export default ${name};`,
+    ].join('\n'));
+  }
+
+  for (const category of Object.values(categories)) {
+    const group = icons.filter((icon) => icon.category === category);
+    iconNames[category] = group.map((icon) => icon.name);
+    barrel.push(`export * from './categories/${category}.js';`);
+    write(`categories/${category}.ts`, group.map(reexport).join('\n'));
+
+    for (const square of [false, true]) {
+      const members = group.filter((icon) => icon.square === square);
+      for (let start = 0; start < members.length; start += batchSize) {
+        const batch = members.slice(start, start + batchSize);
+        const index = batches.length;
+        const file = `batches/${category}-${index}`;
+        if (square) squareBatches.push(index);
+        for (const { name } of batch) batchFor[name] = index;
+        batches.push(`() => import('./${file}.js')`);
+        write(file + '.ts', batch.map(reexport).join('\n'));
+      }
+    }
+  }
+
+  write('exports.ts', barrel.join('\n'));
+  write('index.ts', [
+    `export const iconNames = ${JSON.stringify(iconNames)} as const;`,
+    'export type IconCategory = keyof typeof iconNames;',
+    'export type IconName<C extends IconCategory = IconCategory> = (typeof iconNames)[C][number];',
+  ].join('\n'));
+  write('loaders.ts', [
+    `export const batches = [\n  ${batches.join(',\n  ')}\n] as const;`,
+    `export const squareBatches: readonly number[] = ${JSON.stringify(squareBatches)};`,
+    `export const batchFor = ${JSON.stringify(batchFor)} as const;`,
+  ].join('\n'));
+}
+
+const ts = fileURLToPath(import.meta.resolve('typescript/package.json'));
+const { bin } = JSON.parse(readFileSync(ts, 'utf8'));
+rmSync(dist, { recursive: true, force: true });
+try {
+  cpSync(join(root, 'src'), join(stage, 'src'), { recursive: true });
+  cpSync(join(root, 'tsconfig.json'), join(stage, 'tsconfig.json'));
+  writeCatalog();
+
+  for (const [format, type] of [['esm', 'module'], ['cjs', 'commonjs']]) {
+    const outDir = join(dist, format);
+    execFileSync(process.execPath, [
+      join(dirname(ts), bin.tsc), '-p', stage, '--noEmit', 'false', '--outDir', outDir,
+      '--module', format === 'esm' ? 'ESNext' : 'CommonJS',
+    ], { cwd: root, stdio: 'inherit' });
+    writeFileSync(join(outDir, 'package.json'), JSON.stringify({ type, sideEffects: false }) + '\n');
+  }
+} finally {
+  rmSync(stage, { recursive: true, force: true });
+}
+console.log(`Built ${icons.length} icons in ESM and CommonJS.`);

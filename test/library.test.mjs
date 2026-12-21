@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as icons from '@ba/unit-icons';
+import { iconNames } from '@ba/unit-icons/catalog';
+import { Icon, isIconName, preloadIcon } from '@ba/unit-icons/dynamic';
+
+const require = createRequire(import.meta.url);
+const common = require('@ba/unit-icons');
+const dynamic = require('@ba/unit-icons/dynamic');
+const manifest = JSON.parse(await readFile(new URL('../icons.json', import.meta.url)));
+const names = Object.values(manifest.names);
+
+test('both output packages preserve the sideEffects flag for tree shaking', async () => {
+  const esm = import.meta.resolve('@ba/unit-icons');
+  const cjs = pathToFileURL(require.resolve('@ba/unit-icons'));
+  for (const entry of [esm, cjs]) {
+    const metadata = new URL('package.json', entry);
+    const { sideEffects } = JSON.parse(await readFile(metadata, 'utf8'));
+    assert.equal(sideEffects, false, metadata.href);
+  }
+});
+
+test('lazy placeholders reserve the same square and wide frames as the icons', async () => {
+  for (const [name, height] of [['UiFuelIcon', 36], ['AmmoAim9MIcon', 18], ['FlagMixedIcon', 18]]) {
+    const props = { name, size: 36 };
+    const pending = renderToStaticMarkup(h(Icon, props));
+    assert.ok(pending.includes(`data-pending-icon="${name}"`));
+    assert.ok(pending.includes(`width="36" height="${height}"`));
+    await preloadIcon(name);
+    const ready = renderToStaticMarkup(h(Icon, props));
+    assert.ok(ready.includes(`width="36" height="${height}"`));
+    assert.ok(ready.includes(`data-icon="${name}"`));
+  }
+});
+
+test('category exports match the catalog and cover each public name exactly once', async () => {
+  assert.deepEqual(require('@ba/unit-icons/catalog').iconNames, iconNames);
+  assert.deepEqual(Object.values(iconNames).flat().sort(), names.toSorted());
+  const categories = {
+    units: 'RuSu57Icon',
+    weapons: 'WeaponInfM4A1Icon',
+    ammo: 'AmmoAim9MIcon',
+    attributes: 'UiFuelIcon',
+    controls: 'ChromeAccuracyIcon',
+    flags: 'FlagUsaIcon',
+  };
+  assert.deepEqual(Object.keys(iconNames).sort(), Object.keys(categories).sort());
+  for (const [category, example] of Object.entries(categories)) {
+    const path = '@ba/unit-icons/categories/' + category;
+    const esm = await import(path);
+    const cjs = require(path);
+    assert.ok(iconNames[category].includes(example));
+    assert.deepEqual(Object.keys(esm).sort(), iconNames[category].toSorted());
+    assert.deepEqual(Object.keys(cjs).sort(), Object.keys(esm).sort());
+    for (const name of iconNames[category]) {
+      assert.equal(esm[name], icons[name]);
+      assert.equal(cjs[name], common[name]);
+    }
+  }
+});
+
+test('the original unit API uses the same dynamic loader and component factory', () => {
+  for (const mod of [icons, common, dynamic]) {
+    assert.equal(mod.UnitIcon, mod.Icon);
+    assert.equal(mod.preloadUnitIcon, mod.preloadIcon);
+    assert.equal(mod.isUnitIconName, mod.isIconName);
+  }
+  assert.equal(icons.createUnitIcon, icons.createIcon);
+  assert.equal(icons.Icon, Icon);
+});
+
+test('both export maps resolve every component, subpath and dynamic batch', async () => {
+  assert.equal(names.length, 1466);
+  assert.equal(new Set(names).size, names.length);
+  for (const name of names) {
+    const path = '@ba/unit-icons/icons/' + name;
+    const esm = await import(path);
+    const cjs = require(path);
+    assert.equal(esm.default, icons[name]);
+    assert.equal(esm[name], icons[name]);
+    assert.equal(cjs.default, common[name]);
+    assert.equal(cjs[name], common[name]);
+    assert.equal(await preloadIcon(name), esm.default);
+    assert.equal(await dynamic.preloadIcon(name), cjs.default);
+    assert.equal(esm.default.displayName, name);
+    const svg = renderToStaticMarkup(h(esm.default));
+    assert.equal(svg, renderToStaticMarkup(h(cjs.default)));
+    assert.match(svg, /<path d="M[^"]+[zZ]"/);
+    assert.match(svg, /fill="currentColor"/);
+    assert(!/href|<image|<script|<foreignObject|data:image/i.test(svg));
+  }
+});
+
+test('reviewed artwork keeps its paths, colors and dimensions across import modes', async () => {
+  const art = fileURLToPath(new URL('../artwork/', import.meta.url));
+  const files = (await readdir(art, { recursive: true })).filter((file) => file.endsWith('.svg'));
+  assert.equal(files.length, names.length);
+  for (const file of files) {
+    const key = file.replaceAll('\\', '/').slice(0, -4);
+    const source = await readFile(join(art, file), 'utf8');
+    const name = manifest.names[key.replace(/^thumbnails\//, '')];
+    assert.ok(isIconName(name), key);
+    assert.ok(source.includes('data-icon="' + name + '"'), key);
+    const [, box, width, height] = source.match(/viewBox="(-?\d+ -?\d+ (\d+) (\d+))"/);
+    const square = /^(icons|chrome)\//.test(key) && width === height;
+    const paths = source.match(/<path [^/>]+/g);
+    if (key.startsWith('flags/')) {
+      assert.ok(paths.length > 1 && paths.every((path) => / fill="#[\da-f]{6}"/i.test(path)), key);
+    } else {
+      assert.equal(paths.length, 1, key);
+      assert.ok(!paths[0].includes(' fill='), key);
+    }
+    const svg = renderToStaticMarkup(h(icons[name]));
+    assert.deepEqual(svg.match(/<path [^/>]+/g), paths, key);
+    assert.ok(svg.includes(`viewBox="${box}"`), key);
+    assert.ok(svg.includes(`width="${square ? 24 : 48}" height="24"`), key);
+    const props = { size: 36, color: 'royalblue', 'aria-label': key };
+    await preloadIcon(name);
+    const dynamicSvg = renderToStaticMarkup(h(Icon, { name, ...props }));
+    assert.equal(dynamicSvg, renderToStaticMarkup(h(icons[name], props)));
+    assert.ok(dynamicSvg.includes(`width="36" height="${square ? 36 : 18}"`), key);
+  }
+});
+
+test('preloaded dynamic icons render on the server with the requested name and dimensions', async () => {
+  await preloadIcon('RuSu57Icon');
+  const svg = renderToStaticMarkup(h(Icon, { name: 'RuSu57Icon', size: 64, title: 'Su-57' }));
+  assert.match(svg, /width="64" height="32"/);
+  assert.match(svg, /data-icon="RuSu57Icon"/);
+  assert.match(svg, /role="img"/);
+  assert.match(svg, /<title [^>]+>Su-57<\/title>/);
+  assert(!svg.includes('data-pending-icon'));
+});
+
+test('invalid names can never select a file for import', async () => {
+  for (const key of [
+    '',
+    'toString',
+    'constructor',
+    '__proto__',
+    '../index',
+    null,
+    42,
+    ['RuSu57Icon'],
+  ]) {
+    assert.equal(isIconName(key), false);
+    await assert.rejects(preloadIcon(key), TypeError);
+  }
+  const empty = renderToStaticMarkup(
+    h(Icon, { name: 'missing', fallback: h('span', null, 'unknown') }),
+  );
+  assert.equal(empty, '<span>unknown</span>');
+});
