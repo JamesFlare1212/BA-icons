@@ -26,6 +26,18 @@ export function Units() {
         ['title',t('为有意义的图标提供名称。无名称时用作装饰，按钮应单独命名。','Label meaningful icons. Unnamed icons are decorative. Give icon buttons their own accessible name.')],
         ['ref',t('指向 SVGSVGElement。','Points to the SVGSVGElement.')],
       ])}`],
+    ['frames', t('画布与视觉规范', 'Canvas and design'), `
+      <p>${t('画布只改变布局空间，图形等比居中。切换预设时，动态占位与加载后的图标使用相同的尺寸。size 指定宽度，单独传入的 width 和 height 优先。','The canvas changes the frame, keeping artwork proportional and centered. Loading placeholders use the same dimensions. size sets the width. Explicit width and height take priority.')}</p>
+      ${table([
+        ['square',t('24 × 24，适合属性、指令和按钮。','24 × 24 for stats, commands and buttons.')],
+        ['standard',t('48 × 24，单位列表的默认比例。','48 × 24 for unit lists.')],
+        ['wide',t('72 × 24，适合武器和弹药。','72 × 24 for weapons and ammunition.')],
+        ['extra-wide',t('96 × 24，适合细长炮管和弹体。','96 × 24 for long barrels and missiles.')],
+      ])}
+      ${example(`import AmmoTomahawkIcon from '@ba/unit-icons/icons/AmmoTomahawkIcon';
+
+export const Round = () => <AmmoTomahawkIcon canvas="wide" />;`)}
+      <p>${t('小尺寸优先识别轮廓。比较型号时固定画布，并保留名称。精细徽章建议使用 96 像素或更大的宽度。','At small sizes prioritize silhouettes. Keep the same canvas and show model names when comparing variants. For detailed emblems, use widths of at least 96 px.')} <a href="?shared=1">${t('查看共用图形的型号','Explore shared artwork')}</a></p>`],
     ['search', t('检索与元数据','Search and metadata'), `
       <p>${t('使用组件名、素材键、中英文关键词或型号搜索。多个词以空格分隔。可按 category、role、family、faction 和 since 组合筛选。','Search by component, asset key, model or keywords in English and Chinese. Separate terms with spaces. Combine category, role, family, faction and since filters.')}</p>
       ${example(`import { searchIcons, iconMetadata } from '@ba/unit-icons/metadata';

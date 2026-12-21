@@ -1,8 +1,9 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readArtwork } from './artwork.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const artwork = join(root, 'artwork');
@@ -20,17 +21,11 @@ const categories = {
 const frame = /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" data-icon="([A-Z][a-zA-Z0-9]+Icon)" viewBox="(-?\d+ -?\d+ [1-9]\d* [1-9]\d*)" fill="currentColor" fill-rule="evenodd">$/;
 const layer = /^<path d="((?: *[Mm][0-9lLcCsSqQtTvVhHaA .,+-]+[zZ])+)"(?: fill="(#[0-9a-fA-F]{6})")?\/>$/;
 
-const { names } = JSON.parse(readFileSync(join(root, 'icons.json'), 'utf8'));
 const reviews = JSON.parse(readFileSync(join(artwork, 'reviews.json'), 'utf8'));
 const descriptions = JSON.parse(readFileSync(join(root, 'metadata/icons.json'), 'utf8'));
 const roles = JSON.parse(readFileSync(join(root, 'metadata/roles.json'), 'utf8'));
-const files = readdirSync(artwork, { recursive: true })
-  .filter((file) => file.endsWith('.svg'))
-  .map((file) => file.replaceAll('\\', '/'))
-  .sort();
 
-function readIcon(file) {
-  const source = readFileSync(join(artwork, file), 'utf8').replaceAll('\r\n', '\n');
+function readIcon({ file, source, key: sourceKey, shape, name }) {
   const key = file.slice(0, -4);
   const review = reviews[key + '.png'];
   if (
@@ -46,9 +41,8 @@ function readIcon(file) {
   const match = frame.exec(lines.shift());
   if (!category || !match || lines.pop() !== '</svg>')
     throw new Error(`Invalid SVG frame or category in ${file}`);
-  const [, name, box] = match;
-  const sourceKey = key.replace(/^thumbnails\//, '');
-  if (names[sourceKey] !== name || name === 'UnitIcon')
+  const box = match[2];
+  if (match[1] !== name || name === 'UnitIcon')
     throw new Error(`Check the public name for ${file} in icons.json`);
 
   const flag = category === 'flags';
@@ -62,12 +56,12 @@ function readIcon(file) {
   });
   const [, , width, height] = box.split(' ');
   const square = (category === 'attributes' || category === 'controls') && width === height;
-  return { category, name, key: sourceKey, box, path: flag ? paths : paths[0][1], square };
+  return { category, name, key: sourceKey, shape, box, path: flag ? paths : paths[0][1], square };
 }
 
-const icons = files.map(readIcon);
+const icons = readArtwork().map(readIcon);
+const groups = Object.groupBy(icons, icon => icon.shape);
 if (
-  icons.length !== Object.keys(names).length ||
   icons.length !== Object.keys(reviews).length ||
   icons.length !== Object.keys(descriptions).length ||
   new Set(icons.map(({ name }) => name.toLowerCase())).size !== icons.length
@@ -79,7 +73,7 @@ function write(file, content) {
 
 function writeMetadata() {
   const records = {};
-  for (const { name, category, key, square } of icons) {
+  for (const { name, category, key, square, shape } of icons) {
     const item = descriptions[name];
     const type = roles[item?.role];
     if (!type || !item.label?.trim() || !item.zh?.trim() || !/^\d+\.\d+\.\d+$/.test(item.since))
@@ -88,6 +82,7 @@ function writeMetadata() {
     records[name] = {
       name, key, category, label, labelZh: zh, faction, family, since, role,
       roleLabel: type.en, roleZh: type.zh, tags: type.tags, aliases,
+      shape, sameShape: groups[shape].map(icon => icon.name).filter(n => n !== name),
       width: square ? 24 : 48, height: 24,
     };
   }
@@ -107,13 +102,18 @@ function writeCatalog() {
   const batchSize = 40;
   const reexport = ({ name }) => `export { ${name} } from '../icons/${name}.js';`;
 
-  for (const folder of ['icons', 'categories', 'batches'])
+  for (const folder of ['icons', 'categories', 'batches', 'shared'])
     mkdirSync(join(catalog, folder), { recursive: true });
 
-  for (const { name, box, path, square } of icons) {
+  for (const { name, box, path, square, shape } of icons) {
+    const shared = groups[shape].length > 1;
+    const args = `'${box}', ${JSON.stringify(path)}${square ? ', 1' : ''}`;
+    if (shared && name === shape)
+      write(`shared/${shape}.ts`, `export const geometry = [${args}] as const;`);
     write(`icons/${name}.ts`, [
       "import { createIcon } from '../../createIcon.js';",
-      `export const ${name} = createIcon('${name}', '${box}', ${JSON.stringify(path)}${square ? ', 1' : ''});`,
+      ...(shared ? [`import { geometry } from '../shared/${shape}.js';`] : []),
+      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args});`,
       `export default ${name};`,
     ].join('\n'));
   }

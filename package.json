@@ -1,6 +1,6 @@
 {
   "name": "@ba/unit-icons",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "homepage": "https://jamesflare1212.github.io/BA-icons/",
   "private": true,
   "description": "Hand-drawn React SVG icons for Broken Arrow units, weapons, ammunition, interface symbols and flags.",
@@ -78,6 +78,17 @@
         "default": "./dist/cjs/catalog/index.js"
       },
       "default": "./dist/esm/catalog/index.js"
+    },
+    "./canvas": {
+      "import": {
+        "types": "./dist/esm/canvas.d.ts",
+        "default": "./dist/esm/canvas.js"
+      },
+      "require": {
+        "types": "./dist/cjs/canvas.d.ts",
+        "default": "./dist/cjs/canvas.js"
+      },
+      "default": "./dist/esm/canvas.js"
     },
     "./metadata": {
       "import": {

@@ -18,6 +18,8 @@ export interface IconMetadata {
   readonly family?: string;
   readonly since: string;
   readonly aliases: readonly string[];
+  readonly shape: IconName;
+  readonly sameShape: readonly IconName[];
   readonly tags: readonly string[];
   readonly width: 24 | 48;
   readonly height: 24;

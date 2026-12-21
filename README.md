@@ -112,12 +112,13 @@ export function warmUp(name: IconName<'weapons'>) {
 
 ## 尺寸、颜色与无障碍
 
+- `canvas` 支持 `square`（24 × 24）、`standard`（48 × 24）、`wide`（72 × 24）和 `extra-wide`（96 × 24）。不传时沿用原比例。细长弹药可用 `<AmmoTomahawkIcon canvas="wide" />`。画布预设与解析函数可从 `@ba/unit-icons/canvas` 导入。
 - `size` 为宽度，支持数字和 CSS 长度。方形图标默认 24 × 24，宽图标默认 48 × 24。可用 `width` 和 `height` 覆盖尺寸，图形等比居中。
 - 1,466 个单色图标使用 `currentColor`，可通过 `color`、`className` 或 `style` 着色。6 个旗帜保留分层配色。
 - 传入 `title` 可提供可访问名称，显式的 `aria-label` 或 `aria-labelledby` 优先。无名称的图标默认用于装饰。按钮应在按钮上提供操作名称。
 - `ref` 指向 `SVGSVGElement`。包根导出 `IconProps`、`IconComponent`、`DynamicIconProps`、`IconCategory` 和 `IconName`。
 
-小图适合识别轮廓。要辨认徽章文字、孔位或细桨叶，建议放大并保留型号文本。
+小图适合识别轮廓。要辨认徽章文字、孔位或细桨叶，建议放大并保留型号文本。详见[画布与绘制规范](docs/design.md)。
 
 ![游骑兵 M240 徽记在 32、48、72 和 236 像素宽时的效果](docs/details.svg)
 
@@ -138,4 +139,4 @@ pnpm pack
 
 [手写 SVG](artwork) 是唯一图形来源。新增或修改时，先放大对照原稿，再按实际尺寸检查深浅背景下的轮廓、开孔和留白。两轮通过后，同步提交 SVG、[评审记录](artwork/reviews.json) 和名称清单。评审记录按原始 PNG 路径索引，保存 SVG 的 SHA-256（UTF-8、LF）及两轮记录。本批图标由 AI 代理逐图目视复核。
 
-新增图标须同时维护 [元数据](metadata/icons.json) 和[分类词表](metadata/roles.json)。构建会校验路径和评审记录。用 `pnpm run examples` 刷新图例，用 `pnpm run site` 生成 `dist/site`。GitHub Pages 从 `gh-pages` 分支根目录发布该目录的内容。素材来源与许可见 [NOTICE.md](NOTICE.md)。
+新增图标须同时维护 [元数据](metadata/icons.json) 和[分类词表](metadata/roles.json)。[共用图稿](artwork/shared.json) 在 `iconMetadata` 中通过 `shape` 标识原稿，`sameShape` 列出其他同形组件。构建会校验路径和评审记录。用 `pnpm run examples` 刷新图例，用 `pnpm run site` 生成 `dist/site`。GitHub Pages 从 `gh-pages` 分支根目录发布该目录的内容。素材来源与许可见 [NOTICE.md](NOTICE.md)。

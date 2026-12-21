@@ -1,7 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { iconMetadata } from '@ba/unit-icons/metadata';
+import { readArtwork } from './artwork.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = file => readFileSync(join(root, file), 'utf8');
@@ -11,16 +11,15 @@ const folder = join(output, version);
 mkdirSync(join(folder, 'catalog'), { recursive: true });
 
 const shapes = {};
-for (const { name, category, key } of Object.values(iconMetadata)) {
-  const path = (category === 'units' ? 'thumbnails/' : '') + key;
-  const svg = read(`artwork/${path}.svg`);
+for (const { name, source: svg, shape } of readArtwork()) {
+  if (shape !== name) continue;
   shapes[name] = [svg.match(/viewBox="([^"]+)"/)[1], svg.slice(svg.indexOf('<path'), svg.indexOf('</svg>')).trim()];
 }
 
 for (const file of ['app.js', 'styles.css', 'docs.js', 'ui.js', 'mark.svg']) {
   copyFileSync(join(root, 'site', file), join(folder, file));
 }
-for (const file of ['metadata.js', 'catalog/descriptions.js']) {
+for (const file of ['metadata.js', 'canvas.js', 'catalog/descriptions.js']) {
   copyFileSync(join(root, 'dist/esm', file), join(folder, file));
 }
 writeFileSync(join(folder, 'shapes.js'), [
@@ -29,4 +28,4 @@ writeFileSync(join(folder, 'shapes.js'), [
 ].join('\n'));
 writeFileSync(join(output, 'index.html'), read('site/index.html').replaceAll('{version}', version));
 writeFileSync(join(output, '.nojekyll'), '');
-console.log(`Built the BA Icons ${version} site with ${Object.keys(shapes).length} icons.`);
+console.log(`Built the BA Icons ${version} site with ${Object.keys(shapes).length} shapes.`);

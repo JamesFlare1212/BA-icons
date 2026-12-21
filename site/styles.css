@@ -155,6 +155,13 @@ input[type=range] { height:4px; accent-color:var(--hot); flex:1; width:100% }
 .preview .icon-btn:hover { background:var(--guide); color:inherit }
 .dimensions { position:absolute; left:12px; bottom:9px; font-size:11px; opacity:.83 }
 .adjust { display:grid; gap:15px; margin:18px 0 }
+.shared-filter,.sibling { display:flex; gap:7px; align-items:center; font-size:13px; color:var(--muted); cursor:pointer }
+.shared-filter input { accent-color:var(--hot); width:15px; height:15px }
+.sibling { margin-top:14px; color:var(--brand); text-align:left }
+.canvas-options { display:flex; border-radius:9px; background:var(--sub); padding:3px; gap:2px }
+.canvas-options button { flex:1; font-size:12px; color:var(--muted); height:27px; border-radius:6px }
+.canvas-options button[aria-pressed=true] { color:var(--ink); background:var(--surface); box-shadow:0 1px 3px #10203414 }
+.display.framed svg { outline:1px dashed color-mix(in srgb,var(--text) 50%,transparent) }
 .range,.palette { gap:14px; font-size:13px; font-weight:500 }
 .range output { font-size:12px; width:42px; text-align:right }
 .colors { gap:9px; margin-left:auto }
@@ -183,7 +190,7 @@ dialog { width:min(400px,calc(100vw - 28px)); max-height:90dvh; --pad:22px; over
 dialog::backdrop { background:#0a101b70 }
 html:has(dialog[open]) { overflow:hidden }
 .filters>[data-action=close] { float:right; margin-top:-6px }
-.filters .apply { position:sticky; bottom:0 }
+.filters .apply { position:sticky; bottom:0; margin-top:15px }
 #notice { position:fixed; inset:auto 10px 30px; margin:auto; width:max-content; max-width:90vw; color:var(--surface); background:var(--ink); border:0; border-radius:9px; padding:10px 18px; z-index:9; box-shadow:0 6px 18px #0002 }
 #docs { grid-template-columns:200px minmax(0,800px); justify-content:center; gap:clamp(40px,6vw,96px); padding-top:44px }
 #docs>nav { display:grid; gap:3px; padding:4px 0 }

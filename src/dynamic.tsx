@@ -39,7 +39,7 @@ function lazyGlyph(name: IconName) {
 }
 
 export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
-  { name, fallback, size, ...props },
+  { name, fallback, canvas, size, ...props },
   ref,
 ) {
   const valid = isIconName(name);
@@ -48,7 +48,7 @@ export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
     fallback === undefined ? (
       <svg
         {...props}
-        {...iconFrame(ratio, { ...props, size })}
+        {...iconFrame(ratio, { ...props, canvas, size })}
         focusable="false"
         aria-hidden="true"
         data-pending-icon={name}
@@ -60,7 +60,7 @@ export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
   const Glyph = ready.get(name) ?? lazyGlyph(name);
   return (
     <Suspense fallback={slot}>
-      <Glyph ref={ref} size={size} {...props} />
+      <Glyph ref={ref} canvas={canvas} size={size} {...props} />
     </Suspense>
   );
 });

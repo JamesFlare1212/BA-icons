@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { readArtwork } from '../scripts/artwork.mjs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as icons from '@ba/unit-icons';
@@ -57,6 +57,41 @@ test('lazy placeholders reserve the same square and wide frames as the icons', a
     const ready = renderToStaticMarkup(h(Icon, props));
     assert.ok(ready.includes(`width="36" height="${height}"`));
     assert.ok(ready.includes(`data-icon="${name}"`));
+  }
+});
+
+test('canvas presets size lazy placeholders and static graphics without leaking attributes', async () => {
+  const name = 'RuSu57Icon';
+  for (const [canvas, ratio] of Object.entries(icons.iconCanvases)) {
+    const pending = renderToStaticMarkup(h(Icon, { name, canvas }));
+    const fixed = renderToStaticMarkup(h(icons[name], { canvas }));
+    for (const markup of [pending, fixed]) {
+      assert.ok(markup.includes(`width="${ratio * 24}" height="24"`));
+      assert.ok(!markup.includes('canvas='));
+    }
+    assert.ok(pending.includes('data-pending-icon'));
+  }
+  await preloadIcon(name);
+  for (const props of [
+    { canvas: 'wide', size: 90 }, { canvas: 'square', size: '1.5em' },
+    { canvas: 'extra-wide', width: 72, height: 40 },
+  ]) {
+    const ready = renderToStaticMarkup(h(Icon, { name, ...props }));
+    assert.equal(ready, renderToStaticMarkup(h(icons[name], props)));
+  }
+  assert.match(renderToStaticMarkup(h(icons.UiFuelIcon, { canvas: 'wide', size: 90 })), /width="90" height="30"/);
+});
+
+test('shared drawings retain independent names, imports and accessible identities', () => {
+  const related = Object.values(iconMetadata).filter(row => row.sameShape.length);
+  assert.equal(related.length, 48);
+  for (const row of related) {
+    for (const other of row.sameShape) {
+      assert.ok(iconMetadata[other].sameShape.includes(row.name));
+      const shape = name => renderToStaticMarkup(h(icons[name])).replace(`data-icon="${name}"`, '');
+      assert.equal(shape(row.name), shape(other));
+      assert.notEqual(icons[row.name], icons[other]);
+    }
   }
 });
 
@@ -119,12 +154,10 @@ test('both export maps resolve every component, subpath and dynamic batch', asyn
 });
 
 test('reviewed artwork keeps its paths, colors and dimensions across import modes', async () => {
-  const art = fileURLToPath(new URL('../artwork/', import.meta.url));
-  const files = (await readdir(art, { recursive: true })).filter((file) => file.endsWith('.svg'));
+  const files = readArtwork();
   assert.equal(files.length, names.length);
-  for (const file of files) {
-    const key = file.replaceAll('\\', '/').slice(0, -4);
-    const source = await readFile(join(art, file), 'utf8');
+  for (const { file, source } of files) {
+    const key = file.slice(0, -4);
     const name = manifest.names[key.replace(/^thumbnails\//, '')];
     assert.ok(isIconName(name), key);
     assert.ok(source.includes('data-icon="' + name + '"'), key);

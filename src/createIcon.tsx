@@ -5,10 +5,9 @@ import {
   type RefAttributes,
   type SVGProps,
 } from 'react';
+import { resolveFrame, type FrameOptions } from './canvas.js';
 
-export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'ref'> & {
-  /** Icon width. Defaults to 24 for square icons and 48 for wide icons. */
-  size?: number | string;
+export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children' | 'ref'> & FrameOptions & {
   /** Localized accessible title. Unlabelled icons are decorative. */
   title?: string;
 };
@@ -16,16 +15,9 @@ export type IconComponent = ForwardRefExoticComponent<
   IconProps & RefAttributes<SVGSVGElement>
 >;
 
-export function iconFrame(
-  ratio: 1 | 2,
-  {
-    size = 24 * ratio,
-    width = size,
-    height = typeof width === 'number' ? width / ratio : undefined,
-    style,
-  }: IconProps,
-) {
-  return { width, height, style: { aspectRatio: `${ratio} / 1`, ...style } };
+export function iconFrame(ratio: 1 | 2, { style, ...options }: IconProps) {
+  const { width, height, aspectRatio } = resolveFrame(ratio, options);
+  return { width, height, style: { aspectRatio, ...style } };
 }
 
 export function createIcon(
@@ -35,7 +27,7 @@ export function createIcon(
   ratio: 1 | 2 = 2,
 ): IconComponent {
   const Icon = forwardRef<SVGSVGElement, IconProps>(function Glyph(
-    { size, width, height, title, color = 'currentColor', style, ...props },
+    { canvas, size, width, height, title, color = 'currentColor', style, ...props },
     ref,
   ) {
     const id = useId();
@@ -47,7 +39,7 @@ export function createIcon(
         ref={ref}
         viewBox={viewBox}
         preserveAspectRatio="xMidYMid meet"
-        {...iconFrame(ratio, { size, width, height, style })}
+        {...iconFrame(ratio, { canvas, size, width, height, style })}
         color={color}
         fill="currentColor"
         fillRule="evenodd"
