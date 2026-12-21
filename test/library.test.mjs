@@ -9,12 +9,33 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as icons from '@ba/unit-icons';
 import { iconNames } from '@ba/unit-icons/catalog';
 import { Icon, isIconName, preloadIcon } from '@ba/unit-icons/dynamic';
+import { iconMetadata, searchIcons } from '@ba/unit-icons/metadata';
 
 const require = createRequire(import.meta.url);
 const common = require('@ba/unit-icons');
 const dynamic = require('@ba/unit-icons/dynamic');
 const manifest = JSON.parse(await readFile(new URL('../icons.json', import.meta.url)));
 const names = Object.values(manifest.names);
+
+test('search preserves source keys and disambiguates mixed alphabets, roles and variants', () => {
+  assert.deepEqual(Object.keys(iconMetadata).sort(), names.toSorted());
+  for (const [key, name] of Object.entries(manifest.names)) {
+    const meta = iconMetadata[name];
+    assert.equal(meta.key, key);
+    assert.equal(meta.name, name);
+    assert.ok(iconNames[meta.category].includes(name));
+    assert.ok(meta.label && /\p{Script=Han}/u.test(meta.labelZh));
+  }
+  assert.equal(searchIcons('RU_T62M-Label')[0].name, 'RuT62MIcon');
+  assert.equal(searchIcons('SU-57')[0].name, 'RuSu57Icon');
+  assert.equal(searchIcons('坦克')[0].role, 'tank');
+  assert.equal(searchIcons('美军 坦克')[0].role, 'tank');
+  assert.deepEqual(searchIcons('战斧', { category: 'ammo' }).map(x => x.name), ['AmmoTomahawkIcon']);
+  assert.ok(searchIcons('艾布拉姆斯 SEP', { role: 'tank', faction: 'us' })
+    .some(x => x.name === 'UsM1A2Sepv3Icon'));
+  assert.equal(searchIcons('', { since: '2.1.0' }).length, 6);
+  assert.deepEqual(require('@ba/unit-icons/metadata').searchIcons('Javelin'), searchIcons('Javelin'));
+});
 
 test('both output packages preserve the sideEffects flag for tree shaking', async () => {
   const esm = import.meta.resolve('@ba/unit-icons');

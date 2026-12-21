@@ -8,6 +8,10 @@ The pinned `weapons/KH31P.png` contains corrupted pixel data. The drawing
 for `WeaponKh31PIcon` follows the [last intact image in the parent revision](https://github.com/JohnJinHM/BA-ReCard/blob/b10428b5f3dfceef90b4bf4f57f5b01b57f32a1d/public/assets/weapons/KH31P.png).
 The asset key and source inventory still refer to the pinned revision.
 
+Search labels, aliases and in-game classifications also draw on the
+[BA-ReCard unit, loadout and equipment tables](https://github.com/JohnJinHM/BA-ReCard/tree/7764fc33ab41790e36182222bbbb0372a6fbb242/public/data/tables).
+They describe the illustrated subjects and may differ from the current game balance.
+
 The six unit icons added in 2.1.0 use the standard label textures from
 Broken Arrow 1.5.0.2 (Steam build 27569374). Under
 `Assets/Resources_moved/Images/Labels/`, the source folders are

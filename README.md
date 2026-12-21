@@ -1,5 +1,7 @@
 # BA Icons · 断箭图标库
 
+[浏览图标](https://jamesflare1212.github.io/BA-icons/) · [使用文档](https://jamesflare1212.github.io/BA-icons/?view=docs) · [更新记录](CHANGELOG.md)
+
 **1,472 个手写 SVG 图标**，支持 React 18.3 和 19、TypeScript、ESM、CommonJS 和服务端渲染。图标随组件加载，无需请求图片或字体。
 
 ![Su-57、Ka-52、T-90M、S-400、F-22、AH-64、M1A2 和 Patriot PAC-2](docs/units.svg)
@@ -69,6 +71,17 @@ export function Equipment() {
 
 ## 按名称查找和加载
 
+`@ba/unit-icons/metadata` 支持中英文名称、型号和原始素材键检索，多个条件用空格分隔。可以按 `category`、`role`、`faction`、`family` 和 `since` 筛选。检索数据只通过独立入口加载。
+
+```ts
+import { iconMetadata, searchIcons } from '@ba/unit-icons/metadata';
+
+const tanks = searchIcons('艾布拉姆斯 SEP', { role: 'tank', faction: 'us' });
+const aircraft = iconMetadata.RuSu57Icon;
+```
+
+阵营描述游戏中使用该图形的一方，共用图形标记为 `shared`，未指定或无法确认时标记为 `neutral`。首次收录指本库可核对的最早版本。
+
 `@ba/unit-icons/catalog` 只提供分组名称清单和类型。选图器可以先读取 `iconNames`，再用 `@ba/unit-icons/dynamic` 加载需要的分组。
 
 ```tsx
@@ -119,9 +132,10 @@ export function warmUp(name: IconName<'weapons'>) {
 ```sh
 pnpm test
 pnpm run examples
+pnpm run site
 pnpm pack
 ```
 
 [手写 SVG](artwork) 是唯一图形来源。新增或修改时，先放大对照原稿，再按实际尺寸检查深浅背景下的轮廓、开孔和留白。两轮通过后，同步提交 SVG、[评审记录](artwork/reviews.json) 和名称清单。评审记录按原始 PNG 路径索引，保存 SVG 的 SHA-256（UTF-8、LF）及两轮记录。本批图标由 AI 代理逐图目视复核。
 
-构建会校验路径和评审记录。构建后用 `pnpm run examples` 刷新图例。素材来源与许可见 [NOTICE.md](NOTICE.md)。
+新增图标须同时维护 [元数据](metadata/icons.json) 和[分类词表](metadata/roles.json)。构建会校验路径和评审记录。用 `pnpm run examples` 刷新图例，用 `pnpm run site` 生成 `dist/site`。GitHub Pages 从 `gh-pages` 分支根目录发布该目录的内容。素材来源与许可见 [NOTICE.md](NOTICE.md)。

@@ -22,6 +22,8 @@ const layer = /^<path d="((?: *[Mm][0-9lLcCsSqQtTvVhHaA .,+-]+[zZ])+)"(?: fill="
 
 const { names } = JSON.parse(readFileSync(join(root, 'icons.json'), 'utf8'));
 const reviews = JSON.parse(readFileSync(join(artwork, 'reviews.json'), 'utf8'));
+const descriptions = JSON.parse(readFileSync(join(root, 'metadata/icons.json'), 'utf8'));
+const roles = JSON.parse(readFileSync(join(root, 'metadata/roles.json'), 'utf8'));
 const files = readdirSync(artwork, { recursive: true })
   .filter((file) => file.endsWith('.svg'))
   .map((file) => file.replaceAll('\\', '/'))
@@ -45,7 +47,8 @@ function readIcon(file) {
   if (!category || !match || lines.pop() !== '</svg>')
     throw new Error(`Invalid SVG frame or category in ${file}`);
   const [, name, box] = match;
-  if (names[key.replace(/^thumbnails\//, '')] !== name || name === 'UnitIcon')
+  const sourceKey = key.replace(/^thumbnails\//, '');
+  if (names[sourceKey] !== name || name === 'UnitIcon')
     throw new Error(`Check the public name for ${file} in icons.json`);
 
   const flag = category === 'flags';
@@ -59,18 +62,40 @@ function readIcon(file) {
   });
   const [, , width, height] = box.split(' ');
   const square = (category === 'attributes' || category === 'controls') && width === height;
-  return { category, name, box, path: flag ? paths : paths[0][1], square };
+  return { category, name, key: sourceKey, box, path: flag ? paths : paths[0][1], square };
 }
 
 const icons = files.map(readIcon);
 if (
   icons.length !== Object.keys(names).length ||
   icons.length !== Object.keys(reviews).length ||
+  icons.length !== Object.keys(descriptions).length ||
   new Set(icons.map(({ name }) => name.toLowerCase())).size !== icons.length
 ) throw new Error('The artwork, reviews and public icon names must match one to one');
 
 function write(file, content) {
   writeFileSync(join(catalog, file), content + '\n');
+}
+
+function writeMetadata() {
+  const records = {};
+  for (const { name, category, key, square } of icons) {
+    const item = descriptions[name];
+    const type = roles[item?.role];
+    if (!type || !item.label?.trim() || !item.zh?.trim() || !/^\d+\.\d+\.\d+$/.test(item.since))
+      throw new Error(`Missing or invalid metadata for ${name}`);
+    const { label, zh, role, family, since, faction, aliases = [] } = item;
+    records[name] = {
+      name, key, category, label, labelZh: zh, faction, family, since, role,
+      roleLabel: type.en, roleZh: type.zh, tags: type.tags, aliases,
+      width: square ? 24 : 48, height: 24,
+    };
+  }
+  write('descriptions.ts', [
+    "import type { IconName } from './index.js';",
+    "import type { IconMetadata } from '../metadata.js';",
+    `export const iconMetadata: Readonly<Record<IconName, IconMetadata>> = ${JSON.stringify(records)};`,
+  ].join('\n'));
 }
 
 function writeCatalog() {
@@ -133,6 +158,7 @@ try {
   cpSync(join(root, 'src'), join(stage, 'src'), { recursive: true });
   cpSync(join(root, 'tsconfig.json'), join(stage, 'tsconfig.json'));
   writeCatalog();
+  writeMetadata();
 
   for (const [format, type] of [['esm', 'module'], ['cjs', 'commonjs']]) {
     const outDir = join(dist, format);
