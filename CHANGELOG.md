@@ -1,5 +1,20 @@
 # 更新记录
 
+## 2.1.0
+
+新增 6 个手写单位图标，图标库共 1,472 个。可从 `@ba/unit-icons/categories/units` 具名导入，也可按组件名独立导入或动态加载。原有组件名和导入路径保持不变。
+
+![CRRC、两名军官、战斧打击、BARS 和 Chaborz SPG-9](docs/units-2.1.svg)
+
+| 单位与徽记 | 组件名 |
+| --- | --- |
+| CRRC 突击艇 | `Dlc4CrrcIcon` |
+| 爱沙尼亚军官 | `UsOfficerEstIcon` |
+| 战斧导弹打击 | `UsTomahawkStrikeIcon` |
+| BARS 反器材步枪 | `Dlc3BarsAntiMaterialIcon` |
+| 美国海军陆战队军官 | `UsOfficerUsmcIcon` |
+| Chaborz SPG-9 | `Dlc3ChaborzSpg9Icon` |
+
 ## 2.0.0
 
 ### 升级注意事项

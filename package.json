@@ -1,6 +1,6 @@
 {
   "name": "@ba/unit-icons",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Hand-drawn React SVG icons for Broken Arrow units, weapons, ammunition, interface symbols and flags.",
   "keywords": [

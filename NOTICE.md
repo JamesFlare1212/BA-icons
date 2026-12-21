@@ -1,12 +1,19 @@
 # Icon sources
 
-The hand-drawn SVGs use the unit thumbnails, interface symbols, weapons,
+The original 1,466 hand-drawn SVGs use the unit thumbnails, interface symbols, weapons,
 ammunition and flags distributed in
 [BA-ReCard assets](https://github.com/JohnJinHM/BA-ReCard/tree/7764fc33ab41790e36182222bbbb0372a6fbb242/public/assets).
 
 The pinned `weapons/KH31P.png` contains corrupted pixel data. The drawing
 for `WeaponKh31PIcon` follows the [last intact image in the parent revision](https://github.com/JohnJinHM/BA-ReCard/blob/b10428b5f3dfceef90b4bf4f57f5b01b57f32a1d/public/assets/weapons/KH31P.png).
 The asset key and source inventory still refer to the pinned revision.
+
+The six unit icons added in 2.1.0 use the standard label textures from
+Broken Arrow 1.5.0.2 (Steam build 27569374). Under
+`Assets/Resources_moved/Images/Labels/`, the source folders are
+`DLC3` for BARS and Chaborz, `DLC4` for CRRC and Tomahawk Strike, and
+`Icons` for the EST and USMC officers. The revision and source hashes in
+`icons.json` describe the original BA-ReCard snapshot.
 
 Broken Arrow, its maps, unit names, designs, images and other game
 materials belong to their respective rights holders. The following

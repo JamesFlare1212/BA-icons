@@ -50,6 +50,18 @@ await sheet('units', 880, 324, [
   ], 880, 224, 289, 166, blue),
 ]);
 
+await sheet('units-2.1', 684, 316, [
+  '<path d="M24 158H660M232 18V298M452 18V298" stroke="#2c3e50"/>',
+  ...row([
+    ['Dlc4CrrcIcon', 'CRRC'], ['UsOfficerEstIcon', 'EST Officer'],
+    ['UsTomahawkStrikeIcon', 'Tomahawk Strike'],
+  ], 684, 68, 131, 178, blue),
+  ...row([
+    ['Dlc3BarsAntiMaterialIcon', 'BARS'], ['UsOfficerUsmcIcon', 'USMC Officer'],
+    ['Dlc3ChaborzSpg9Icon', 'Chaborz SPG-9'],
+  ], 684, 222, 285, 178, amber),
+]);
+
 await sheet('equipment', 780, 432, [
   '<path d="M24 112H756M24 216H756M24 320H756M264 16V416M516 16V416M138 20V96M390 20V96M642 20V96M138 336V412M390 336V412M642 336V412" stroke="#2c3e50"/>',
   ...row([

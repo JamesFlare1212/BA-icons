@@ -76,7 +76,7 @@ test('the original unit API uses the same dynamic loader and component factory',
 });
 
 test('both export maps resolve every component, subpath and dynamic batch', async () => {
-  assert.equal(names.length, 1466);
+  assert.equal(names.length, 1472);
   assert.equal(new Set(names).size, names.length);
   for (const name of names) {
     const path = '@ba/unit-icons/icons/' + name;

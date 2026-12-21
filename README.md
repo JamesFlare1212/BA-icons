@@ -1,6 +1,6 @@
 # BA Icons · 断箭图标库
 
-**1,466 个手写 SVG 图标**，支持 React 18.3 和 19、TypeScript、ESM、CommonJS 和服务端渲染。图标随组件加载，无需请求图片或字体。
+**1,472 个手写 SVG 图标**，支持 React 18.3 和 19、TypeScript、ESM、CommonJS 和服务端渲染。图标随组件加载，无需请求图片或字体。
 
 ![Su-57、Ka-52、T-90M、S-400、F-22、AH-64、M1A2 和 Patriot PAC-2](docs/units.svg)
 
@@ -39,12 +39,14 @@ export function Aircraft() {
 
 | 图标 | 数量 | 分类名 |
 | --- | ---: | --- |
-| [单位与徽记](artwork/thumbnails) | 672 | `units` |
+| [单位与徽记](artwork/thumbnails) | 678 | `units` |
 | [武器与挂架](artwork/weapons) | 531 | `weapons` |
 | [弹药](artwork/ammo) | 150 | `ammo` |
 | [属性与指令](artwork/icons) | 90 | `attributes` |
 | [界面控件](artwork/chrome) | 17 | `controls` |
 | [旗帜](artwork/flags) | 6 | `flags` |
+
+[查看 2.1 新增的 6 个单位图标](docs/units-2.1.svg)
 
 ```tsx
 import { UiAbilityRadarIcon, UiFuelIcon } from '@ba/unit-icons/categories/attributes';
@@ -98,7 +100,7 @@ export function warmUp(name: IconName<'weapons'>) {
 ## 尺寸、颜色与无障碍
 
 - `size` 为宽度，支持数字和 CSS 长度。方形图标默认 24 × 24，宽图标默认 48 × 24。可用 `width` 和 `height` 覆盖尺寸，图形等比居中。
-- 1,460 个单色图标使用 `currentColor`，可通过 `color`、`className` 或 `style` 着色。6 个旗帜保留分层配色。
+- 1,466 个单色图标使用 `currentColor`，可通过 `color`、`className` 或 `style` 着色。6 个旗帜保留分层配色。
 - 传入 `title` 可提供可访问名称，显式的 `aria-label` 或 `aria-labelledby` 优先。无名称的图标默认用于装饰。按钮应在按钮上提供操作名称。
 - `ref` 指向 `SVGSVGElement`。包根导出 `IconProps`、`IconComponent`、`DynamicIconProps`、`IconCategory` 和 `IconName`。
 
