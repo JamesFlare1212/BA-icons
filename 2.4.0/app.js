@@ -1,6 +1,7 @@
 import { iconMetadata, searchIcons } from './metadata.js';
 import { iconCanvases, resolveFrame } from './canvas.js';
-import { version, shapes } from './shapes.js';
+import { version } from './version.js';
+import { iconData, toSvg } from './data.js';
 import { categoryNames, teams, github, esc, mark, iconButton } from './ui.js';
 import { documentation } from './docs.js';
 
@@ -182,9 +183,7 @@ function frame(item, width, preset) {
 }
 
 function image(item, width, color = 'currentColor', preset) {
-  const [box, path] = shapes[item.shape];
-  const { height } = frame(item, width, preset);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${box}" fill="${color}" fill-rule="evenodd" aria-hidden="true">${path}</svg>`;
+  return toSvg(iconData[item.name], { width, canvas: preset, color });
 }
 
 function star(item) {
@@ -228,6 +227,7 @@ function pagination() {
 function snippet(item) {
   const tag = item.name;
   if (codeMode === 'svg') return image(item, previewWidth, color, canvas);
+  if (codeMode === 'json') return JSON.stringify(iconData[item.name], null, 2);
   const props = [
     canvas && `canvas="${canvas}"`,
     previewWidth !== frame(item, undefined, canvas).width && `size={${previewWidth}}`,
@@ -266,7 +266,8 @@ function inspector(item) {
     </div>
     <button class="button primary download" data-action="download">${mark('download',17)}${t('下载 SVG','Download SVG')}</button>
     <div class="code-area">
-      <div class="tabs">${['react','dynamic','svg'].map(k=>`<button data-mode="${k}" aria-pressed="${codeMode===k}">${k==='react'?'React':k==='svg'?'SVG':t('动态','Dynamic')}</button>`).join('')}
+      <div class="tabs">${Object.entries({ react: 'React', dynamic: t('动态','Dynamic'), svg: 'SVG', json: 'JSON' })
+        .map(([k,text])=>`<button data-mode="${k}" aria-pressed="${codeMode===k}">${text}</button>`).join('')}
       ${iconButton('copy',t('复制代码','Copy code'),'copy')}</div>
       <pre tabindex="0"><code>${esc(snippet(item))}</code></pre>
     </div>

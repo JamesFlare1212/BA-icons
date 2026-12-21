@@ -205,6 +205,9 @@ html:has(dialog[open]) { overflow:hidden }
 .example { position:relative; background:#182434; color:#dce9fa; padding:20px 50px 20px 20px; border-radius:12px; margin:14px 0 20px; font-size:13px }
 .example .icon-btn { position:absolute; top:8px; right:8px; color:white; border-radius:4px }
 .example .icon-btn:hover { background:#344255; color:white }
+.downloads { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 }
+#docs .downloads a { text-decoration:none; color:var(--ink) }
+#docs .downloads a:hover { color:var(--brand) }
 #docs table { width:100%; border-spacing:0; margin-top:14px }
 #docs td { padding:11px 8px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; vertical-align:top }
 #docs td:first-child { font-family:var(--mono); width:30%; color:var(--brand) }
@@ -268,4 +271,5 @@ html:has(dialog[open]) { overflow:hidden }
   .density { display:none }
   .colors { gap:5px }
   .colors button,.custom { width:18px; height:18px }
+  .tabs { gap:9px }
 }
