@@ -93,6 +93,26 @@ function writeMetadata() {
   ].join('\n'));
 }
 
+function writeGeometry() {
+  const drawings = {};
+  const links = [];
+  for (const { name, box: viewBox, path, shape, square } of icons) {
+    if (name !== shape) {
+      links.push(`items.${name} = { ...items.${shape}, name: '${name}' };`);
+      continue;
+    }
+    const paths = typeof path === 'string' ? [{ d: path }] : path.map(([fill, d]) => ({ fill, d }));
+    drawings[name] = { name, viewBox, width: square ? 24 : 48, height: 24, paths };
+  }
+  write('geometry.ts', [
+    "import type { IconName } from './index.js';",
+    "import type { IconData } from '../renderer.js';",
+    `const items: Record<IconName, IconData> = JSON.parse(${JSON.stringify(JSON.stringify(drawings))});`,
+    ...links,
+    'export const iconData: Readonly<typeof items> = items;',
+  ].join('\n'));
+}
+
 function writeCatalog() {
   const iconNames = {};
   const batchFor = {};
@@ -159,6 +179,7 @@ try {
   cpSync(join(root, 'tsconfig.json'), join(stage, 'tsconfig.json'));
   writeCatalog();
   writeMetadata();
+  writeGeometry();
 
   for (const [format, type] of [['esm', 'module'], ['cjs', 'commonjs']]) {
     const outDir = join(dist, format);
@@ -168,6 +189,12 @@ try {
     ], { cwd: root, stdio: 'inherit' });
     writeFileSync(join(outDir, 'package.json'), JSON.stringify({ type, sideEffects: false }) + '\n');
   }
+  const { iconData, toSvg } = await import('../dist/esm/data.js');
+  const svgDir = join(dist, 'svg');
+  mkdirSync(svgDir);
+  writeFileSync(join(dist, 'data.json'), JSON.stringify(iconData) + '\n');
+  for (const item of Object.values(iconData))
+    writeFileSync(join(svgDir, item.name + '.svg'), toSvg(item) + '\n');
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }

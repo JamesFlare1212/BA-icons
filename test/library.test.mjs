@@ -10,12 +10,38 @@ import * as icons from '@ba/unit-icons';
 import { iconNames } from '@ba/unit-icons/catalog';
 import { Icon, isIconName, preloadIcon } from '@ba/unit-icons/dynamic';
 import { iconMetadata, searchIcons } from '@ba/unit-icons/metadata';
+import { getIconData, iconData, toSvg } from '@ba/unit-icons/data';
 
 const require = createRequire(import.meta.url);
 const common = require('@ba/unit-icons');
 const dynamic = require('@ba/unit-icons/dynamic');
 const manifest = JSON.parse(await readFile(new URL('../icons.json', import.meta.url)));
 const names = Object.values(manifest.names);
+
+test('standalone SVG, JSON and non-React imports match all published paths and colors', async () => {
+  const json = require('@ba/unit-icons/data.json');
+  const cjs = require('@ba/unit-icons/data');
+  assert.deepEqual(json, iconData);
+  assert.equal(Object.keys(json).length, names.length);
+  assert.equal(require('@ba/unit-icons/renderer').toSvg, cjs.toSvg);
+  for (const name of names) {
+    const data = getIconData(name);
+    assert.equal(data.name, name);
+    const file = require.resolve('@ba/unit-icons/svg/' + name + '.svg');
+    const svg = (await readFile(file, 'utf8')).trim();
+    assert.equal(toSvg(data), svg);
+    assert.equal(cjs.toSvg(cjs.getIconData(name)), svg);
+    const react = renderToStaticMarkup(h(icons[name]));
+    assert.ok(react.includes(`viewBox="${data.viewBox}"`));
+    assert.deepEqual(svg.match(/<path [^/>]+/g), react.match(/<path [^/>]+/g));
+  }
+  for (const key of ['__proto__', 'constructor', 'missing', null, ['UiFuelIcon']])
+    assert.equal(getIconData(key), undefined);
+  const safe = toSvg(iconData.RuSu57Icon, { canvas: 'wide', title: 'A & <B>', color: '" data-test="x' });
+  assert.ok(safe.includes('width="72" height="24"'));
+  assert.ok(safe.includes('<title>A &amp; &lt;B&gt;</title>'));
+  assert.ok(!safe.includes(' data-test="'));
+});
 
 test('search preserves source keys and disambiguates mixed alphabets, roles and variants', () => {
   assert.deepEqual(Object.keys(iconMetadata).sort(), names.toSorted());

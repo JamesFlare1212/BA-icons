@@ -25,6 +25,21 @@ pnpm add github:JamesFlare1212/BA-icons
 
 ## 按用途选择入口
 
+### 原生 SVG 和数据
+
+[下载全套 SVG 或 JSON](https://jamesflare1212.github.io/BA-icons/?view=docs#svg)。无需 React。支持静态资源的打包工具可直接导入 `@ba/unit-icons/svg/RuSu57Icon.svg`，全量数据文件为 `@ba/unit-icons/data.json`。
+
+```ts
+import { getIconData, toSvg } from '@ba/unit-icons/data';
+
+const icon = getIconData('RuSu57Icon');
+const svg = toSvg(icon, { canvas: 'wide', title: 'Su-57' });
+```
+
+`data` 包含完整图形集。传入未知名称时，`getIconData` 返回 `undefined`。只需要序列化本地图标数据时，可单独导入 `@ba/unit-icons/renderer` 的 `toSvg`。使用外部 SVG 文件时通过 `img` 的 `alt` 命名。
+
+### React 组件
+
 固定图标直接从 `icons/组件名` 导入。单图标入口只引用该图标和公共渲染代码，支持默认导出和具名导出。
 
 ```tsx

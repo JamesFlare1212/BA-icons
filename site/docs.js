@@ -8,6 +8,20 @@ export function documentation(t, version) {
       <p>${t('从 GitHub 安装需要 Node.js 22 或以上版本。React 组件支持 React 18.3 和 19。','GitHub installs require Node.js 22 or later. The components support React 18.3 and 19.')}</p>
       ${example('pnpm add github:JamesFlare1212/BA-icons#v'+version)}
       <p>${t('如果 pnpm 拦截 prepare，核对仓库和提交哈希后，把提示中带哈希的条目加入 pnpm-workspace.yaml 的 onlyBuiltDependencies，再重新安装。','If pnpm blocks prepare, verify the repository and commit. Add the commit-specific entry suggested by pnpm to onlyBuiltDependencies in pnpm-workspace.yaml and install again.')}</p>`],
+    ['svg', t('原生 SVG 与数据', 'SVG and icon data'), `
+      <p>${t('可直接下载完整图标包，或从下列独立入口使用 SVG 和 JSON。无需安装 React。','Download the full set or use the standalone SVG and JSON entries. No React dependency is required.')}</p>
+      <div class="downloads">
+        <a class="button secondary" download="ba-icons-${version}.zip" href="./${version}/ba-icons.svg.zip">${t('全部 SVG','All SVGs')} ↓ ZIP</a>
+        <a class="button secondary" download="ba-icons-${version}.json" href="./${version}/data.json">${t('图标数据','Icon data')} ↓ JSON</a>
+      </div>
+      ${example(`import { getIconData, toSvg } from '@ba/unit-icons/data';
+
+const icon = getIconData('RuSu57Icon');
+const svg = toSvg(icon, { canvas: 'wide', title: 'Su-57' });`)}
+      <p>${t('只需要单个文件时，通过支持 SVG 资源的打包工具导入。数据入口包含整套图形，独立的 renderer 入口只提供渲染函数。','For individual files use a bundler that supports SVG imports. The data entry contains the whole collection. The renderer entry only supplies the SVG serializer.')}</p>
+      ${example(`import aircraft from '@ba/unit-icons/svg/RuSu57Icon.svg';
+import { toSvg } from '@ba/unit-icons/renderer';`)}
+      <p>${t('使用 img 元素时，通过 alt 命名。外部文件不继承页面文字颜色。','Use alt on an img element. External SVG files do not inherit the page text color.')}</p>`],
     ['react', 'React', `
       <p>${t('已知组件名时从独立路径导入。同类组件可从分类入口具名导入。','Use the individual path for a known icon, or import several icons from the same category.')}</p>
       ${example(`import RuSu57Icon from '@ba/unit-icons/icons/RuSu57Icon';

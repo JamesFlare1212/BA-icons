@@ -1,5 +1,10 @@
 # 更新记录
 
+## 2.4.0
+
+- 提供 1,472 份独立 SVG、完整的 `data.json` 和不依赖 React 的 `data`、`renderer` 入口。React 调整为可选的同级依赖。
+- [文档站](https://jamesflare1212.github.io/BA-icons/?view=docs#svg) 支持整套 SVG ZIP 和 JSON 下载。详情面板支持复制单个图标的数据。
+
 ## 2.3.0
 
 - 增加四种画布预设，独立组件、动态占位和站点预览使用相同的尺寸规则。默认尺寸保持不变。
