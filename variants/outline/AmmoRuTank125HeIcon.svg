@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoRuTank125HeIcon" viewBox="0 6 48 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.5 8.3V15.7M4.2 8.3H11.5V15.7H4.2ZM14.3 9V15M14.3 10.4H17.8V9.6L21.4 9H32.4L46.2 11.7V12.3L32.4 15H21.4L17.8 14.4V13.6H14.3M32.4 9V15"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoRuTank125HeIcon" viewBox="-2 -3 294 62" fill="none" stroke="currentColor" stroke-width="4.15" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6 6H14V50H6ZM22 6H68Q70 6 70 8V48Q70 50 68 50H22ZM82 9.9V46.1M82 18H106V13.8L127.8 10H192L279.5 25.6Q282 26 282 28T279.5 30.4L192 46H127.8L106 42.2V38H82"/>
 </svg>

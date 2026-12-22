@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponMmlIcon" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M11.4 2.2L36.5 8.8L33.9 18.7L8.7 12ZM10.5 5.4L35.7 12.1M9.6 8.8L34.8 15.4M13.1 2.7L10.5 12.4M34.8 8.4L32.1 18.2M8 15.3L8.3 14.1L33.1 20.6M19.1 17L16.6 21.7H10.4M16.6 21.7H32.8V20.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponMmlIcon" viewBox="61 1 112 85" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M78 17.5L80.8 6.5M82.7 8.8L164.1 30.6L161.6 39.5L80.3 17.5ZM165.2 40.1L167.6 30.2M101 13.6L103 12.3L104.7 14.5M115 17L116.8 15.4L123 17.2M139.9 23.7L141.3 22L147.9 23.9M74.7 30.9L77.4 19.6M79.3 21.3L160.7 43.1L158.4 51.7L77 30ZM161.7 52.4L164.4 42.2M71.1 42.8L73.8 32.2M75.8 33.4L157.3 55.2L154.9 64.1L73.4 42.3ZM158.2 65.2L161 54.8M98 54L139.7 65.1L139 67.8L97.4 56.7ZM101.1 25.9L100 28.1M97 38L96.3 40.2M111.4 55.4L119.7 57.6M130.4 60.2L137.8 62.2M68.3 54.9L69.4 49.8L156.3 72.2V80.4H75.4V77.6H97.7L99.4 75H102.4L109 64L69.1 53.8M109 64L152.5 75.4V77.6H103.6L102.4 75"/>
 </svg>

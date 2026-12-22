@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="BalloonIcon" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M22.5 20C19 16 15 10 15 6C15 3 19 1 24 1S33 3 33 6C33 10 29 16 25.5 20ZM17.4 12L22.4 15.8Q24 17 25.6 15.8L30.6 12M22.5 20L20.5 21V23H27.5V21L25.5 20"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="BalloonIcon" viewBox="126 18 164 196" fill="none" stroke="currentColor" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M198 182C163 144 139 101 134.5 69C131 44 165 26 208 26C251 26 285 44 281.5 69C277 101 253 144 218 182ZM154 117L195 148Q208 158 221 148L259 120M198 182L176 193V206H240V193L218 182"/>
 </svg>

@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiPointsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M15 5.7A6.5 2.7 0 1 1 2 5.7A6.5 2.7 0 1 1 15 5.7ZM2 5.7V17.2Q2 20.3 9.6 20M2 9.6Q2.8 12.2 8.5 12.2M2 13.5Q3.1 16 8.1 16M14.9 6V7.1M22 15.1A5.7 5.7 0 1 1 10.6 15.1A5.7 5.7 0 1 1 22 15.1Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiPointsIcon" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="6.3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11 29C11 10 80 10 80 29C80 48 11 48 11 29ZM11 51Q23 62 48 61M11 73Q22 83 43 83M11 95Q21 105 49 106M59 83A29 30 0 1 0 117 83A29 30 0 1 0 59 83Z"/>
 </svg>

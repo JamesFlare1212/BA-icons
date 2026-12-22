@@ -20,8 +20,8 @@ export function documentation(t, version) {
       </div>
       ${table([
         ['solid', t('默认风格，保留装备细节与旗帜原色。','Default artwork with detailed silhouettes and full-color flags.')],
-        ['outline', t('单色线稿，圆角描边。适合浅色和深色界面。','Monochrome line drawings with rounded joins and caps.')],
-        ['compact', t('简化轮廓和开孔，适合小尺寸与紧凑列表。','Simplified silhouettes and cutouts for small sizes and dense lists.')],
+        ['outline', t('单色线稿，圆角描边。每幅图单独调整线宽。','Monochrome drawings with rounded strokes weighted for each icon.')],
+        ['compact', t('保留原稿比例和型号特征，针对小尺寸调整细线和开孔。','Silhouettes preserve the original proportions and model details, with fine features and cutouts adjusted for small sizes.')],
       ])}
       <p>${t('切换风格不会改变组件名或默认画布。三款共用 variant 参数，CSS 样式仍传给 style。','Switching styles preserves the component name and default frame. Use variant for the artwork and style for CSS.')}</p>`],
     ['svg', t('原生 SVG 与数据', 'SVG and icon data'), `
@@ -34,6 +34,7 @@ export function documentation(t, version) {
 
 const icon = getIconData('RuSu57Icon', 'outline');
 const svg = toSvg(icon, { canvas: 'wide', title: 'Su-57' });`)}
+      <p>${t('自行渲染时请使用所选图标的 viewBox，线稿还需使用同一份数据中的 strokeWidth。旧数据未指定线宽时取 1.5。','For custom rendering, read viewBox and the outline strokeWidth from the selected artwork. Use 1.5 when older data omits the stroke width.')}</p>
       <p>${t('data 包含三款图形。只需要一种风格时，从分款入口读取数据并用 renderer 输出 SVG。也可以直接导入单个 SVG 文件。','The data entry includes all styles. To load one style, combine its data entry with the renderer. Bundlers with SVG support can also import individual files.')}</p>
       ${example(`import { iconData } from '@ba/unit-icons/data/compact';
 import { toSvg } from '@ba/unit-icons/renderer';

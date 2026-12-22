@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponOfab100Icon" viewBox="0 4 48 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.5 11.1L3.8 7.1L7.2 7.4L8.2 6.8H28.9L30.8 7.4L34.8 6.1H45.3Q46.6 6.1 46.6 7.4V16.6Q46.6 17.9 45.3 17.9H34.8L30.8 16.6L28.9 17.2H8.2L7.2 16.6L3.8 16.9L1.5 12.9ZM39 9.2H44V14.8H39L40.6 13.3V10.7ZM40.6 12H44M8.2 7V17M30.8 7.4V16.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponOfab100Icon" viewBox="22 15 188 58" fill="none" stroke="currentColor" stroke-width="2.85" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M27.5 40.6H29.5L30.2 37.5L34.6 30.5L37.3 24.8L41.4 26L48.4 24.3L50.2 22.4H51.5L53.1 24.2H132.9L134.9 22L136.6 24.2L144.3 25.7L159.8 20H201Q204.5 20 204.5 23.7V64.3Q204.5 68 201 68H159.8L144.3 62.2L136.6 63.8L134.9 66L132.9 63.8H53L51.5 65.5H50.2L48.4 63.8L41.4 62L37.3 63.1L34.6 57.5L30.2 50.6L29.5 47.4H27.5ZM173 34.5H195.6V53.5H173L177.7 50.4L178.4 48.5H181V39.5H178.4L177.7 37.7ZM181 44H195.6"/>
 </svg>

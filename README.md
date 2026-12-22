@@ -20,7 +20,7 @@
 直接从 GitHub 安装，需要 Node.js 22 或更新版本。只使用 SVG 或 JSON 时也可以[直接下载](https://jamesflare1212.github.io/BA-icons/?view=docs#svg)。
 
 ```sh
-pnpm add github:JamesFlare1212/BA-icons#v3.0.0
+pnpm add github:JamesFlare1212/BA-icons#v3.1.0
 ```
 
 安装后使用包名 `@ba/unit-icons` 导入组件。
@@ -46,6 +46,8 @@ const svg = toSvg(icon, { canvas: 'wide', title: 'Su-57' });
 ```
 
 `data` 包含三套图形。`getIconData` 默认选择 Solid，传入未知名称时返回 `undefined`。只用一款时可按风格导入数据，或读取对应的 `@ba/unit-icons/data/compact.json`。使用外部 SVG 文件时，通过 `img` 的 `alt` 命名。
+
+自行渲染时请使用所选手稿的 `viewBox`。Outline 的 `strokeWidth` 使用该画稿的坐标单位，旧数据缺省值为 `1.5`。React 组件与 `toSvg` 会自动应用这两个值。
 
 ```ts
 import { iconData } from '@ba/unit-icons/data/compact';
@@ -152,7 +154,7 @@ export function warmUp(name: IconName<'weapons'>) {
 
 ![Su-57 分别以 32 × 16、48 × 24、56 × 28 和 96 × 48 渲染](docs/sizes.svg)
 
-小图适合识别轮廓。要辨认徽章文字、孔位或细桨叶，建议选择 Solid，放大并保留型号文本。详见[画布与绘制规范](docs/design.md)。
+小图适合识别轮廓。比较相近型号时，建议使用相同的画布并显示型号名称。要辨认徽章文字、密集孔位或细桨叶，可将宽度增至 96 像素以上。详见[画布与绘制规范](docs/design.md)。
 
 ![游骑兵 M240 徽记在 32、48、72 和 236 像素宽时的效果](docs/details.svg)
 

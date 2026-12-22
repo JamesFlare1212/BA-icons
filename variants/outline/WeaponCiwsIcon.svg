@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponCiwsIcon" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M12.5 8.5L19 12L20 11.5L24 12.5L29.5 3.5Q31 1 34 2.5Q36.5 4 35 7L28.5 17M27.5 7L33.5 10M24 12H28L29 17H31V19.5H29L30 22.5H20L21.5 19.5H19V17H23ZM19 12L22 15L22.5 12M21.5 19.5H29"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponCiwsIcon" viewBox="62 -2 103 92" fill="none" stroke="currentColor" stroke-width="2.27" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M130.2 15.8L134 8.4C137.4 2.2 143 1.4 150.4 4.8C159.7 9.1 160 16.7 155.9 23.5L152.9 29.1ZM130.2 15.8L111.1 47M134 59.9L152.9 29.1M111.2 47L96.7 43.2L93.6 44.3L68.3 29L66.6 32.4L91.7 46.7L91 49.5L101.7 59.3L108.3 61.3ZM96.7 43.2L99.7 49.3L101.7 59.3M91.7 46.7L99.7 49.3L111.2 47M102.2 58.7L104.3 50L108.8 48.1M99 63.2H109L113.6 44.7H130.3L134.5 63.2H144.6V74.2H136.3L142.1 85.6H101.9L107.4 74.2H99Z"/>
 </svg>

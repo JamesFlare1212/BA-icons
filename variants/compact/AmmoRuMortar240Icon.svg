@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoRuMortar240Icon" viewBox="0 6 48 12" fill="currentColor" fill-rule="evenodd">
-  <path d="M1 8.2H5.6L8.2 9.9H13.2Q21 8.1 25.3 8.1H36.5Q41.5 8.1 44.1 10.6H45.6L47 12L45.6 13.4H44.1Q41.5 15.9 36.5 15.9H25.3Q21 15.9 13.2 14.1H8.2L5.6 15.8H1ZM8.5 12A1 1 0 1 1 10.5 12A1 1 0 1 1 8.5 12ZM11.7 12A1 1 0 1 1 13.7 12A1 1 0 1 1 11.7 12Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoRuMortar240Icon" viewBox="1 1 276 54" fill="currentColor" fill-rule="evenodd">
+  <path d="M8 8H32.2L49.1 19.9H76C98.9 14.9 132.1 8 149.2 8H210C230.6 8 247.6 14.1 256.3 21.9H262.2C270 21.9 270 34.1 262.2 34.1H256.3C247.6 41.9 230.6 48 210 48H149.2C132.1 48 98.9 41.1 76 36.1H49.1L32.2 48H8ZM51.9 28A4.1 4.1 0 1 1 60.1 28A4.1 4.1 0 1 1 51.9 28ZM63.9 28A4.1 4.1 0 1 1 72.1 28A4.1 4.1 0 1 1 63.9 28Z"/>
 </svg>

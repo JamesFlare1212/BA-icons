@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoUsArtillery105Icon" viewBox="0 6 48 12" fill="currentColor" fill-rule="evenodd">
-  <path d="M1 8.1L5.9 7.1H27.9Q32.8 7.1 37.4 8.5L46 10.8Q48.1 12 46 13.2L37.4 15.5Q32.8 16.9 27.9 16.9H5.9L1 15.9ZM26.3 9.4H29V14.6H26.3Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoUsArtillery105Icon" viewBox="3 3 206 50" fill="currentColor" fill-rule="evenodd">
+  <path d="M8 12L28 7.9H111.7C130.1 7.9 144.9 10.2 157.7 13.2L200.1 23.1C205.3 24.3 205.3 31.7 200.1 32.9L157.7 42.8C144.9 45.8 130.1 48.1 111.7 48.1H28L8 44Z"/>
 </svg>

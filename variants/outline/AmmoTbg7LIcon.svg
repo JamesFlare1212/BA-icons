@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoTbg7LIcon" viewBox="0 6 48 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.6 10.7H28.3V9.8L30 10.7H33.9L36.2 9.9L43 8.7H43.9L46.3 11.3V12.7L43.9 15.3H43L36.2 14.1L33.9 13.3H30L28.3 14.2V13.3H1.6ZM33.9 10.7V13.3"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoTbg7LIcon" viewBox="1 2 270 52" fill="none" stroke="currentColor" stroke-width="3.95" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 24H162V19.2L167.6 22H192.3L203.2 18L244.1 10H249L262 24.8V31.2L249 46H244.1L203.2 38L192.3 34H167.6L162 36.8V32H10Z"/>
 </svg>

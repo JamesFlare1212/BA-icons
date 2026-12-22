@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponInfRpg27Icon" viewBox="0 4 48 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.7 9.8Q2.2 9 3.4 9.9V10.9H18.6V9.1H20V8.2H21.6V7.1H23.7V10.9H44.7V9.5H46.3V16.4H44.7V15.6H3.4V16.3Q1.7 17 1.7 15.8ZM23.7 8.4H44.7V9.5M4.1 10.9V15.6M43.9 10.9V15.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponInfRpg27Icon" viewBox="-4 18 240 52" fill="none" stroke="currentColor" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2.5 32Q6 28 11 32V35.5H87V28Q92 24 97 27L100.5 25H110L111 23.5H118L120 25H122V27H116V35.5H217.5V28H220V35.5H225V32H229V62.5H225V59H11V62.5Q7 67 2.5 63ZM116.5 30.5H217.5"/>
 </svg>

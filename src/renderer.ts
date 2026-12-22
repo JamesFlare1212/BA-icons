@@ -13,6 +13,7 @@ export interface IconData {
   readonly name: IconName;
   readonly variant?: IconVariant;
   readonly viewBox: string;
+  readonly strokeWidth?: number;
   readonly width: 24 | 48;
   readonly height: 24;
   readonly paths: readonly IconPath[];
@@ -35,7 +36,7 @@ export function toSvg(data: IconData, options: SvgOptions = {}): string {
   const heading = title ? `role="img"><title>${escape(title)}</title>` : 'aria-hidden="true">';
   const variant = data.variant === 'outline' || data.variant === 'compact' ? data.variant : undefined;
   const paint = variant === 'outline'
-    ? `fill="none" stroke="${escape(color)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`
+    ? `fill="none" stroke="${escape(color)}" stroke-width="${escape(data.strokeWidth ?? 1.5)}" stroke-linecap="round" stroke-linejoin="round"`
     : `fill="${escape(color)}" fill-rule="evenodd"`;
   const variantAttr = variant ? ` data-variant="${variant}"` : '';
   const paths = data.paths.map(({ d, fill }) =>

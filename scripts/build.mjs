@@ -95,6 +95,7 @@ function writeGeometry(variant) {
     if (variant !== 'solid') {
       drawings[name] = {
         name, variant, viewBox: variants[name].viewBox, width, height: 24,
+        strokeWidth: variant === 'outline' ? variants[name].strokeWidth : undefined,
         paths: [{ d: variants[name][variant] }],
       };
       continue;

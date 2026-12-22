@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoAt4Icon" viewBox="0 4 48 16" fill="currentColor" fill-rule="evenodd">
-  <path d="M1 11L3.2 10H6L5 6.5H7.6L9.4 10H11.6V9H14V10H16.1L19.6 7.5H31L44.7 11H46.8V13H44.7L31 16.5H19.6L16.1 14H14V15H11.6V14H9.4L7.6 17.5H5L6 14H3.2L1 13ZM20 9.6H22.6V14.4H20Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoAt4Icon" viewBox="2 -2 228 60" fill="currentColor" fill-rule="evenodd">
+  <path d="M8 24L16 19.9H32Q30.9 11.5 28 4H36.3L40 10V19.9H55.8V15.8H64.2V19.9H75.9L92 8H144L216 23.8H224V32.2H216L144 48H92L75.9 36.1H64.2V40.2H55.8V36.1H40V46L36.3 52H28Q30.9 44.5 32 36.1H16L8 32Z"/>
 </svg>

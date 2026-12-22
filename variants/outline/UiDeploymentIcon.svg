@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiDeploymentIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M12 8.6V2M8.8 5.2L12 2L15.2 5.2M12 15.4V22M8.8 18.8L12 22L15.2 18.8M8.6 12H2M5.2 8.8L2 12L5.2 15.2M15.4 12H22M18.8 8.8L22 12L18.8 15.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiDeploymentIcon" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M64 12L80 27H68V47H60V27H48ZM15 64L29 49V60H48V68H29V79ZM113 64L99 49V60H80V68H99V79ZM64 116L48 101H60V81H68V101H80Z"/>
 </svg>

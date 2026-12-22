@@ -19,10 +19,13 @@ Broken Arrow 1.5.0.2 (Steam build 27569374). Under
 `Icons` for the EST and USMC officers. The revision and source hashes in
 `icons.json` describe the original BA-ReCard snapshot.
 
-The Outline and Compact variants use the reviewed Solid drawings as
-references, with in-game textures consulted where available. The SVGs
-are individually drawn and visually reviewed by AI agents. Fine details
-and repeated motifs are simplified at icon sizes.
+AI agents draw the Outline and Compact variants individually and review
+each pair against the source at high magnification and at display sizes.
+References include the line art and silhouettes in Broken Arrow 1.5.0.2,
+the pinned BA-ReCard assets and the reviewed Solid drawings. When line
+art is missing or depicts a different model, the matching silhouette
+guides the drawing. Fine strokes and cutouts are adjusted for legibility.
+Both variants use a single color, including for flags.
 
 Broken Arrow, its maps, unit names, designs, images and other game
 materials belong to their respective rights holders. The following

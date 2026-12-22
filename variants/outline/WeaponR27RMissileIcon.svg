@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponR27RMissileIcon" viewBox="0 6 48 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.2 12L5.2 10.7H8.6L9.6 9.7H12.7L13.6 10.7H18.6L17.9 9.1L21.5 8.4L20.9 10.7H35.8L36.6 9.9L42.1 9.2H46.6V14.8H42.1L36.6 14.1L35.8 13.3H20.9L21.5 15.6L17.9 14.9L18.6 13.3H13.6L12.7 14.3H9.6L8.6 13.3H5.2ZM35.8 10.7V13.3"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponR27RMissileIcon" viewBox="-4 22 240 44" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 42.2L21.4 37.5H39.3L42.7 34.2H55.6L59.3 37.5H85.8L82.5 30.6L102.4 27.4L99.3 37.5H172.7L176.8 34.1L209.5 30.6H229.7V57.4H209.5L176.8 53.9L172.7 50.5H99.3L102.4 60.6L82.5 57.4L85.8 50.5H59.3L55.6 53.8H42.7L39.3 50.5H21.4L3 45.8Q1.3 44 3 42.2Z"/>
 </svg>

@@ -192,7 +192,7 @@ function variants(item) {
   const descriptions = {
     solid: t('实心 · 原稿细节','Solid · detailed artwork'),
     outline: t('线框 · 圆角描边','Outline · rounded strokes'),
-    compact: t('简化 · 小尺寸优先','Compact · for small sizes'),
+    compact: t('紧凑剪影 · 小尺寸优先','Compact · for small sizes'),
   };
   return `<div class="variant-options" role="group" aria-label="${t('图标风格','Icon style')}">
     ${iconVariants.map(key => `<button data-variant="${key}" aria-pressed="${key === state.variant}" title="${descriptions[key]}">

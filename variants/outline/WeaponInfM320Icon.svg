@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponInfM320Icon" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M3.5 10H8.6V4.2M8.6 5.6H18.5V1.9M18.5 5.6V8.8H28.5V9.8H39.4V8.6H41.5V20H39.4V9.8M28.5 9.8V12.1L26.3 14.9L27.4 19.2H24.9L23.7 15.5L18.9 16.6L17.6 14.3H10.4V20.5L8.4 21V14.3H4V15.5M3.5 10V11.9H5.1V13.4H4V14.3M8.6 10H10L11.9 8H15.5L17 9.7H18.5M17.6 14.3H23.4"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponInfM320Icon" viewBox="41 2 152 86" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M46.5 37H51Q51 33 63 32V23H60V14L63 16V19H95L97 7H99V23H95V32H134V35H178L181 30H187Q189 52 187 73H178V38H134V40H127V50L120 58L124 78H111L108 64L95 65Q91 65 89 58L85 55H68V81L60 83V55H51L48 58V61H47L48 54H46.5ZM67 32L74 25H84L90 32ZM90 58L100 55V64M178 35V38"/>
 </svg>

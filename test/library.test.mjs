@@ -73,12 +73,19 @@ test('all three variants match their reviewed artwork in React, SVG and isolated
       assert.equal(data.width, iconMetadata[name].width);
       assert.notDeepEqual(data.paths, iconData[name].paths);
       assert.ok(source.includes(`viewBox="${data.viewBox}"`));
+      assert.equal(data.viewBox, getIconData(name, 'compact').viewBox);
+      if (variant === 'outline') {
+        assert.ok(Number.isFinite(data.strokeWidth) && data.strokeWidth > 0, name);
+        assert.ok(source.includes(`stroke-width="${data.strokeWidth}"`), name);
+      } else {
+        assert.equal(data.strokeWidth, undefined);
+      }
       for (const markup of [svg, react]) {
         assert.ok(markup.includes(`data-variant="${variant}"`));
         assert.ok(markup.includes(`viewBox="${data.viewBox}"`));
         assert.deepEqual(markup.match(/<path [^/>]+/g), source.match(/<path [^/>]+/g));
         if (variant === 'outline') {
-          assert.match(markup, /fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/);
+          assert.ok(markup.includes(`fill="none" stroke="currentColor" stroke-width="${data.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"`), name);
         } else {
           assert.match(markup, /fill="currentColor" fill-rule="evenodd"/);
           assert.ok(!markup.includes(' stroke='));
@@ -89,6 +96,8 @@ test('all three variants match their reviewed artwork in React, SVG and isolated
   for (const value of ['missing', 'constructor', '__proto__', null, ['compact']])
     assert.equal(getIconData(names[0], value), undefined);
   const outline = getIconData('FlagUsaIcon', 'outline');
+  assert.ok(toSvg({ ...outline, strokeWidth: undefined }).includes('stroke-width="1.5"'));
+  assert.ok(toSvg({ ...outline, strokeWidth: '2" onload="alert(1)' }).includes('stroke-width="2&quot; onload=&quot;alert(1)"'));
   assert.ok(toSvg(outline, { color: '" onload="alert(1)' }).includes('stroke="&quot; onload=&quot;alert(1)"'));
 });
 
@@ -165,11 +174,12 @@ test('wide frames enlarge long drawings without stretching or changing the defau
   for (const name of ['AmmoTomahawkIcon', 'Weapon2A72Icon']) {
     for (const variant of ['outline', 'compact']) {
       const data = getIconData(name, variant);
-      assert.equal(data.viewBox, '0 6 48 12');
+      const [, , width, height] = data.viewBox.split(' ').map(Number);
+      assert.ok(width / height >= 4, name);
       assert.match(toSvg(data), /width="48" height="24"/);
       const wide = renderToStaticMarkup(h(icons[name], { variant, canvas: 'extra-wide' }));
       assert.match(wide, /width="96" height="24"/);
-      assert.match(wide, /viewBox="0 6 48 12" preserveAspectRatio="xMidYMid meet"/);
+      assert.ok(wide.includes(`viewBox="${data.viewBox}" preserveAspectRatio="xMidYMid meet"`), name);
     }
   }
 });

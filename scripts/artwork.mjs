@@ -20,11 +20,8 @@ export function verifyReview(file, review, ...sources) {
 export function readVariants(icons) {
   const dir = join(root, 'variants');
   const reviews = JSON.parse(readFileSync(join(dir, 'reviews.json'), 'utf8'));
-  const paints = {
-    outline: 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"',
-    compact: 'fill="currentColor" fill-rule="evenodd"',
-  };
-  for (const style of Object.keys(paints)) {
+  const styles = ['outline', 'compact'];
+  for (const style of styles) {
     if (readdirSync(join(dir, style)).filter(f => f.endsWith('.svg')).length !== icons.length)
       throw new Error(`Unexpected number of ${style} icons`);
   }
@@ -32,17 +29,25 @@ export function readVariants(icons) {
 
   const unique = new Set();
   const result = {};
-  for (const { name, square, path } of icons) {
+  for (const { name, path } of icons) {
     const sources = [];
     result[name] = {};
-    for (const [variant, paint] of Object.entries(paints)) {
+    for (const variant of styles) {
       const file = join(dir, variant, name + '.svg');
       const source = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
-      const box = /viewBox="([^"]+)"/.exec(source)?.[1];
-      const allowed = square ? ['0 0 24 24'] : ['0 0 48 24', '0 2 48 20', '0 4 48 16', '0 6 48 12'];
-      if (!allowed.includes(box) || (result[name].viewBox && result[name].viewBox !== box))
+      const box = /viewBox="(-?\d+ -?\d+ [1-9]\d* [1-9]\d*)"/.exec(source)?.[1];
+      if (!box || !box.split(' ').every(n => Number.isSafeInteger(Number(n))) ||
+          (result[name].viewBox && result[name].viewBox !== box))
         throw new Error(`Invalid or inconsistent variant viewBox for ${name}`);
       result[name].viewBox = box;
+      let paint = 'fill="currentColor" fill-rule="evenodd"';
+      if (variant === 'outline') {
+        const strokeWidth = Number(/stroke-width="(\d+(?:\.\d+)?)"/.exec(source)?.[1]);
+        if (!Number.isFinite(strokeWidth) || strokeWidth <= 0)
+          throw new Error(`Invalid outline stroke width for ${name}`);
+        result[name].strokeWidth = strokeWidth;
+        paint = `fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"`;
+      }
       const frame = `<svg xmlns="http://www.w3.org/2000/svg" data-icon="${name}" viewBox="${box}" ${paint}>`;
       const drawing = source.split('\n')[1];
       const d = /^  <path d="(M[0-9MLCQSTHVZAmlcqsthvza., +\-]+)"\/>$/.exec(drawing)?.[1];

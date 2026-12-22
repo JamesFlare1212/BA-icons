@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoMetisMIcon" viewBox="0 4 48 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.6 9.9L4.7 10.6V6.7H7.7L9.2 10.2H10.5L11.3 9.8H35.6L34.8 8.1L38.9 9.8H40Q45.4 10 46.4 12Q45.4 14 40 14.2H38.9L34.8 15.9L35.6 14.2H11.3L10.5 13.8H9.2L7.7 17.3H4.7V13.4L1.6 14.1ZM11.3 9.8V14.2M35.6 9.8V14.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="AmmoMetisMIcon" viewBox="3 -1 202 58" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.5 20.6L15.8 22H23.1V5.6H35L40.2 22H46.1L49.8 20H153.2L149.8 11.7H153.3L164.6 18.1L168.6 20C184.5 20.3 198.4 24.1 198.4 28S184.5 35.7 168.6 36L164.6 37.9L153.3 44.3H149.8L153.2 36H49.8L46.1 34H40.2L35 50.4H23.1V34H15.8L9.5 35.4Z"/>
 </svg>

@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="UsHumveeIcon" viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M2.5 10.2L5.7 8.4L14.7 5.7H27.6L31.1 6.9V10.3L44.3 11.8V15.4H46V17H43Q42.4 21 39 21Q35 21 34.4 17H14Q13.5 21 9.4 21Q5.5 21 5.2 17H2ZM5 8.6V6.4M10.4 7L8.7 3M16 7.6H21V11.4H16ZM24.4 7.6H28.9V11.4H24.4Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="UsHumveeIcon" viewBox="94 90 242 114" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M104 132L119 126V123H131L169 111H182V109H187V107H218V109H234V111H249V118H252V137H277L317 145V163H325V171H316A20.25 20.25 0 1 1 276 173H178L165 170V172H158A20.35 20.35 0 1 1 118 170H109L107 167H102V164H104ZM114 127V113M143 118L135 98L146 117M318 144H320M175 118H201V139H175ZM218 118H244V139H218Z"/>
 </svg>

@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiAgilityTurnRateAirIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M16.3 16.4C15.4 19.6 14.3 20.6 12.8 20.6C7.1 20.6 7.1 3.4 12.8 3.4Q15.1 3.4 16.4 7.2M13.9 6.2L16.5 7.5L17 4.6M6.1 11.5L3.7 8.5H1.4L3.2 12L1.8 13.3H6.1ZM10.8 11.3L15.8 10.9Q17.8 10.3 19.5 11.5L22.4 12.5L15 13.5L10.8 14.8Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiAgilityTurnRateAirIcon" viewBox="0 0 128 128" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M83 29C75 16 63 13 53 33C43 54 45 92 58 105Q76 122 89 88M76 32L90.5 26L89 40ZM6 46H14L30 62H36V71L7 70L16 66ZM34 83L38 80L39 83ZM56 61L75 60Q92 55 103 62Q116 63 122 67Q115 70 76 71L56 78Z"/>
 </svg>

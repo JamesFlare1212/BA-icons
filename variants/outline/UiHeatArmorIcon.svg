@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiHeatArmorIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M10.3 4L10.1 2.8Q15.8 .8 21.3 3.4Q21.2 16.8 15.1 21.9L13.5 20.6M8.1 4L9.6 8.1L12.5 6.9L11.7 10L14.2 10.3L11.8 12.6L13.5 15L10.5 14.1L11.5 18.5L9.1 16.7L7.9 20.4L6.5 16.2L3.8 17.4L5 14.1L2.4 13.8L4.9 11.8L2.8 9.5L5.4 9.9L4.4 6.4L6.8 8ZM7.7 10.6L7.2 12.3L8.8 12L8.1 13.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiHeatArmorIcon" viewBox="0 -2 128 128" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56 30L53 19Q83 9 114 19Q116 97 78 114L68 109M29 27L34 35M57 39L59 36M21 54V52M19 84L23 82M30 99L33 95M54 98L57 103M65 83L66 87M45 25L52 49L62 44L56 58L69 57L58 68L69 76L58 79L64 97L49 90L43 109L37 88L25 93L33 78H20L32 66L20 59L30 57L24 39L40 47ZM56 30L65 35L77 29L70 44H92L72 60H82L68 68L83 78L72 80L77 113"/>
 </svg>

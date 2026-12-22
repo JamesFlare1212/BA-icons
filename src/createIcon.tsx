@@ -29,7 +29,7 @@ export function createIcon(
   viewBox: string,
   path: string | readonly (readonly [fill: string, d: string])[],
   ratio: 1 | 2 = 2,
-  alternatives?: Readonly<{ outline: string; compact: string; viewBox?: string }>,
+  alternatives?: Readonly<{ outline: string; compact: string; viewBox?: string; strokeWidth?: number }>,
 ): IconComponent {
   const Icon = forwardRef<SVGSVGElement, IconProps>(function Glyph(
     { canvas, size, width, height, title, color = 'currentColor', variant, style, ...props },
@@ -52,7 +52,7 @@ export function createIcon(
         fill={outline ? 'none' : 'currentColor'}
         fillRule={outline ? undefined : 'evenodd'}
         stroke={outline ? 'currentColor' : undefined}
-        strokeWidth={outline ? 1.5 : undefined}
+        strokeWidth={outline ? alternatives?.strokeWidth ?? 1.5 : undefined}
         strokeLinecap={outline ? 'round' : undefined}
         strokeLinejoin={outline ? 'round' : undefined}
         focusable="false"

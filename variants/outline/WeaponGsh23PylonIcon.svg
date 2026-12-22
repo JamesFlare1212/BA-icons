@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponGsh23PylonIcon" viewBox="0 4 48 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M1.5 12H6L7 14L10 15.5Q14 17 22 17L39 16.5Q45 16 46.5 14Q45 12 40 11.5L15 11Q9 11 6 12M1.5 11V13M16 11V8Q19 6.5 25 6.5L35 7Q38 7 38 9V11.5M16 8.5L38 9M12.5 13H15M20.5 14.5H22M29.5 14.5H31"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="WeaponGsh23PylonIcon" viewBox="1 16 232 57" fill="none" stroke="currentColor" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M7.7 47.1H29.8L31.4 48.6H34.4M34.4 51.4H31.4L29.8 52.8H7.7V47.1M11.6 47.1V52.8M16.1 47.1V52.8M20.5 47.1V52.8M24.9 47.1V52.8M29.2 47.1V52.8M34.4 48.6Q34 45.9 39.6 45C50.8 42.2 66.7 40.1 76.1 40.1L185.7 41.3L204.6 42.2C214.1 42.5 225.8 49.9 226.2 53.4C226.5 56.4 215.6 65.1 204.2 65.8Q180 67.2 97.1 67.2C63.2 67.2 39.3 64.1 34.4 51.4ZM74.2 40.1V27.2Q85.4 21.7 106.6 21.7L155 21.8Q185.8 22.1 185.8 26.9V41.3M74.2 29.6L180 31.5Q185.8 31.3 185.8 26.9M60.4 44.9V48.3M64 44.9V48.3M67.6 44.9V48.3M71.2 44.9V48.3M95.8 56.5H102.3V60.5H95.8ZM137.4 57.3H144.6V61.4H137.4Z"/>
 </svg>

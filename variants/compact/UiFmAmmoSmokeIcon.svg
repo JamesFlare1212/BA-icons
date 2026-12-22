@@ -1,3 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiFmAmmoSmokeIcon" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd">
-  <path d="M8.4 18.6Q4.2 17.8 5 14C-.3 10.9 2.3 4.4 8.3 4.9C9.2.3 14 .2 15.6 3.3C23.5 2.7 24 13.2 16 14.1C15.9 16.5 14 17.8 11.9 17.8Q14.1 20.3 10.8 21.6Q10.2 23.9 8.5 22.6Q7.7 21.9 8.4 21Q7.4 19.7 8.4 18.6Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" data-icon="UiFmAmmoSmokeIcon" viewBox="0 0 160 160" fill="currentColor" fill-rule="evenodd">
+  <path d="M48 32C51 6 79 0 94 22C156 16 166 83 98 96Q95 116 77 115L75 119C86 133 77 143 68 144Q67 156 58 152Q51 150 57 140Q51 133 55 123C39 118 29 108 33 92C3 78 8 33 48 32Z"/>
 </svg>
