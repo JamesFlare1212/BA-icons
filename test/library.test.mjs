@@ -16,7 +16,8 @@ const require = createRequire(import.meta.url);
 const common = require('@ba/unit-icons');
 const dynamic = require('@ba/unit-icons/dynamic');
 const manifest = JSON.parse(await readFile(new URL('../icons.json', import.meta.url)));
-const names = Object.values(manifest.names);
+const originals = Object.values(manifest.names);
+const names = [...originals, ...Object.keys(manifest.copies)];
 
 test('standalone SVG, JSON and non-React imports match all published paths and colors', async () => {
   const json = require('@ba/unit-icons/data.json');
@@ -68,7 +69,8 @@ test('all three variants match their reviewed artwork in React, SVG and isolated
         assert.equal(react, renderToStaticMarkup(h(icons[name])));
         continue;
       }
-      const source = await readFile(new URL(`../variants/${variant}/${name}.svg`, import.meta.url), 'utf8');
+      const drawing = manifest.copies[name] ?? name;
+      const source = await readFile(new URL(`../variants/${variant}/${drawing}.svg`, import.meta.url), 'utf8');
       assert.equal(data.variant, variant);
       assert.equal(data.width, iconMetadata[name].width);
       assert.notDeepEqual(data.paths, iconData[name].paths);
@@ -119,6 +121,26 @@ test('search preserves source keys and disambiguates mixed alphabets, roles and 
     .some(x => x.name === 'UsM1A2Sepv3Icon'));
   assert.equal(searchIcons('', { since: '2.1.0' }).length, 6);
   assert.deepEqual(require('@ba/unit-icons/metadata').searchIcons('Javelin'), searchIcons('Javelin'));
+});
+
+test('a reused HUD image does not make different models aliases or change their factions', () => {
+  const ammo = (query, faction) => searchIcons(query, { category: 'ammo', faction }).map(row => row.name);
+  assert.deepEqual(ammo('山毛榉', 'ru'), ['AmmoBukM2Icon', 'AmmoBukM3Icon']);
+  assert.deepEqual(ammo('BUK', 'us'), []);
+  assert.deepEqual(ammo('RIM-162'), ['AmmoRim162Icon']);
+  assert.deepEqual(ammo('RIM-162', 'us'), ['AmmoRim162Icon']);
+  assert.deepEqual(ammo('RIM-162', 'ru'), []);
+  assert.deepEqual(ammo('ammo/AMMO_BUK_M2'), ['AmmoBukM2Icon', 'AmmoRim162Icon']);
+  assert.deepEqual(ammo('IRIS-T SLM'), ['AmmoIrisTSlmIcon']);
+  assert.deepEqual(ammo('Spike-SR'), ['AmmoSpikeSrIcon']);
+  assert.deepEqual(ammo('Kh-29TD', 'ru'), ['AmmoKh29TdIcon']);
+  assert.deepEqual(ammo('M829A4'), ['AmmoM829A4Icon']);
+  assert.deepEqual(ammo('7.62x51mm', 'shared'), ['Ammo762X51MmIcon']);
+  assert.deepEqual(searchIcons('双方共用'), searchIcons('', { faction: 'shared' }));
+  assert.deepEqual(searchIcons('Buk M2', { category: 'units' }).map(row => row.name), ['RuBukM2Icon']);
+  assert.equal(iconMetadata.WeaponZu232Icon.faction, 'shared');
+  assert.equal(iconMetadata.WeaponAtacmsMissileOldIcon.role, 'ballistic-missile');
+  assert.equal(iconMetadata.WeaponInfAn94Icon.family, 'AN-94');
 });
 
 test('both builds preserve tree shaking and avoid undeclared CSS type dependencies', async () => {
@@ -186,7 +208,20 @@ test('wide frames enlarge long drawings without stretching or changing the defau
 
 test('shared drawings retain independent names, imports and accessible identities', () => {
   const related = Object.values(iconMetadata).filter(row => row.sameShape.length);
-  assert.equal(related.length, 48);
+  assert.equal(related.filter(row => !row.copyOf && row.sameShape.some(n => !iconMetadata[n].copyOf)).length, 48);
+  for (const [name, source] of Object.entries(manifest.copies)) {
+    const row = iconMetadata[name];
+    assert.ok(originals.includes(source));
+    assert.equal(row.copyOf, source);
+    assert.equal(row.key, iconMetadata[source].key);
+    assert.equal(row.category, iconMetadata[source].category);
+    assert.ok(searchIcons(row.label, { category: row.category, faction: row.faction }).includes(row));
+    assert.ok(row.sameShape.includes(source));
+    assert.notEqual(icons[name], icons[source]);
+    for (const variant of iconVariants) {
+      assert.deepEqual(getIconData(name, variant), { ...getIconData(source, variant), name });
+    }
+  }
   for (const row of related) {
     for (const other of row.sameShape) {
       assert.ok(iconMetadata[other].sameShape.includes(row.name));
@@ -234,7 +269,8 @@ test('the original unit API uses the same dynamic loader and component factory',
 });
 
 test('both export maps resolve every component, subpath and dynamic batch', async () => {
-  assert.equal(names.length, 1472);
+  assert.equal(originals.length, 1472);
+  assert.equal(names.length, 1813);
   assert.equal(new Set(names).size, names.length);
   for (const name of names) {
     const path = '@ba/unit-icons/icons/' + name;
@@ -261,7 +297,7 @@ test('both export maps resolve every component, subpath and dynamic batch', asyn
 
 test('reviewed artwork keeps its paths, colors and dimensions across import modes', async () => {
   const files = readArtwork();
-  assert.equal(files.length, names.length);
+  assert.equal(files.length, originals.length);
   for (const { file, source } of files) {
     const key = file.slice(0, -4);
     const name = manifest.names[key.replace(/^thumbnails\//, '')];

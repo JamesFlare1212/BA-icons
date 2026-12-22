@@ -27,6 +27,10 @@ art is missing or depicts a different model, the matching silhouette
 guides the drawing. Fine strokes and cutouts are adjusted for legibility.
 Both variants use a single color, including for flags.
 
+When several weapon or ammunition models use the same game artwork,
+the model entries in `icons.json` under `copies` reuse all three reviewed
+drawings. Each entry has its own component name and model metadata.
+
 Broken Arrow, its maps, unit names, designs, images and other game
 materials belong to their respective rights holders. The following
 license applies to the upstream BA-ReCard project and

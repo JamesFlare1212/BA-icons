@@ -260,6 +260,10 @@ function snippet(item) {
 function inspector(item) {
   const multi = multicolor(item);
   const chips = [...new Set([item.family, ...item.aliases].filter(Boolean))].slice(0,5);
+  const siblings = item.sameShape.map(name => {
+    const other = iconMetadata[name];
+    return `<button class="sibling" data-search="${name}">${esc(other.label)} · ${t(...teams[other.faction])} ${mark('arrow',14)}</button>`;
+  }).join('');
   return `<div class="detail-head"><div>
     <h2>${esc(label(item))}</h2>
     <div class="dim">${esc(t(item.roleZh, item.roleLabel))} · ${t(...categoryNames[item.category])}</div>
@@ -293,12 +297,15 @@ function inspector(item) {
       <pre tabindex="0"><code>${esc(snippet(item))}</code></pre>
     </div>
     <dl>
-      <dt>${t('素材键','Asset key')}</dt><dd class="mono">${esc(item.key)}</dd>
+      <dt>${item.copyOf ? t('复用素材键','Reused asset') : t('素材键','Asset key')}</dt><dd class="mono">${esc(item.key)}</dd>
       <dt>${t('阵营','Faction')}</dt><dd>${t(...teams[item.faction])}</dd>
       <dt>${t('首次收录','Added in')}</dt><dd>v${item.since}</dd>
     </dl>
-    ${item.sameShape.map(name=>`<button class="sibling" data-search="${name}">${t('Solid 同形','Same Solid art')} · ${esc(iconMetadata[name].label)} ${mark('arrow',14)}</button>`).join('')}
-    ${chips.length?`<div class="tags">${chips.map(s=>`<button data-search="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}`;
+    ${chips.length?`<div class="tags">${chips.map(s=>`<button data-search="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
+    ${siblings ? `<details class="siblings">
+      <summary>${t('其他同形图标','Same Solid artwork')} · ${item.sameShape.length}</summary>
+      ${siblings}
+    </details>` : ''}`;
 }
 
 function updatePreview() {
@@ -382,7 +389,7 @@ function render() {
   $('docs').hidden = !docs;
   $('library').hidden = docs;
   if (docs) {
-    $('docs').innerHTML = documentation(t,version);
+    $('docs').innerHTML = documentation(t,version,all.length);
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
     return;
   }

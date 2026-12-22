@@ -21,6 +21,7 @@ const frame = /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" data-icon="([A-Z][
 const layer = /^<path d="((?: *[Mm][0-9lLcCsSqQtTvVhHaA .,+-]+[zZ])+)"(?: fill="(#[0-9a-fA-F]{6})")?\/>$/;
 
 const reviews = JSON.parse(readFileSync(join(artwork, 'reviews.json'), 'utf8'));
+const { copies } = JSON.parse(readFileSync(join(root, 'icons.json'), 'utf8'));
 const descriptions = JSON.parse(readFileSync(join(root, 'metadata/icons.json'), 'utf8'));
 const roles = JSON.parse(readFileSync(join(root, 'metadata/roles.json'), 'utf8'));
 
@@ -52,14 +53,23 @@ function readIcon({ file, source, key: sourceKey, shape, name }) {
   return { category, name, key: sourceKey, shape, box, path: flag ? paths : paths[0][1], square };
 }
 
-const icons = readArtwork().map(readIcon);
-const variants = readVariants(icons);
+const originals = readArtwork().map(readIcon);
+const variants = readVariants(originals);
+const sources = new Map(originals.map(icon => [icon.name, icon]));
+const icons = [...originals];
+for (const [name, copyOf] of Object.entries(copies)) {
+  const source = sources.get(copyOf);
+  const category = name.startsWith('Ammo') ? 'ammo' : 'weapons';
+  if (!/^(Ammo|Weapon)[A-Z0-9][a-zA-Z0-9]*Icon$/.test(name) || source?.category !== category)
+    throw new Error(`Invalid model copy: ${name} → ${copyOf}`);
+  icons.push({ ...source, name, copyOf });
+}
 const groups = Object.groupBy(icons, icon => icon.shape);
 if (
-  icons.length !== Object.keys(reviews).length ||
+  originals.length !== Object.keys(reviews).length ||
   icons.length !== Object.keys(descriptions).length ||
   new Set(icons.map(({ name }) => name.toLowerCase())).size !== icons.length
-) throw new Error('The artwork, reviews and public icon names must match one to one');
+) throw new Error('Expected one review per source and one metadata record per unique public icon name');
 
 function write(file, content) {
   writeFileSync(join(catalog, file), content + '\n');
@@ -67,7 +77,7 @@ function write(file, content) {
 
 function writeMetadata() {
   const records = {};
-  for (const { name, category, key, square, shape } of icons) {
+  for (const { name, category, key, square, shape, copyOf } of icons) {
     const item = descriptions[name];
     const type = roles[item?.role];
     if (!type || !item.label?.trim() || !item.zh?.trim() || !/^\d+\.\d+\.\d+$/.test(item.since))
@@ -76,7 +86,7 @@ function writeMetadata() {
     records[name] = {
       name, key, category, label, labelZh: zh, faction, family, since, role,
       roleLabel: type.en, roleZh: type.zh, tags: type.tags, aliases,
-      shape, sameShape: groups[shape].map(icon => icon.name).filter(n => n !== name),
+      shape, copyOf, sameShape: groups[shape].map(icon => icon.name).filter(n => n !== name),
       width: square ? 24 : 48, height: 24,
     };
   }
@@ -90,18 +100,19 @@ function writeMetadata() {
 function writeGeometry(variant) {
   const drawings = {};
   const links = [];
-  for (const { name, box: viewBox, path, shape, square } of icons) {
+  for (const { name, box: viewBox, path, shape, square, copyOf } of icons) {
     const width = square ? 24 : 48;
+    const source = variant === 'solid' ? shape : copyOf ?? name;
+    if (source !== name) {
+      links.push(`items.${name} = { ...items.${source}, name: '${name}' };`);
+      continue;
+    }
     if (variant !== 'solid') {
       drawings[name] = {
         name, variant, viewBox: variants[name].viewBox, width, height: 24,
         strokeWidth: variant === 'outline' ? variants[name].strokeWidth : undefined,
         paths: [{ d: variants[name][variant] }],
       };
-      continue;
-    }
-    if (name !== shape) {
-      links.push(`items.${name} = { ...items.${shape}, name: '${name}' };`);
       continue;
     }
     const paths = typeof path === 'string' ? [{ d: path }] : path.map(([fill, d]) => ({ fill, d }));
@@ -128,15 +139,21 @@ function writeCatalog() {
   for (const folder of ['icons', 'categories', 'batches', 'shared', 'variants'])
     mkdirSync(join(catalog, folder), { recursive: true });
 
-  for (const { name, box, path, square, shape } of icons) {
+  const copied = new Set(Object.values(copies));
+  for (const { name, box, path, square, shape, copyOf } of icons) {
     const shared = groups[shape].length > 1;
+    const source = copyOf ?? name;
+    const sharedVariants = copied.has(source);
     const args = `'${box}', ${JSON.stringify(path)}, ${square ? 1 : 2}`;
     if (shared && name === shape)
       write(`shared/${shape}.ts`, `export const geometry = [${args}] as const;`);
+    if (copied.has(name))
+      write(`shared/${name}.variants.ts`, `export const variants = ${JSON.stringify(variants[name])} as const;`);
     write(`icons/${name}.ts`, [
       "import { createIcon } from '../../createIcon.js';",
       ...(shared ? [`import { geometry } from '../shared/${shape}.js';`] : []),
-      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args}, ${JSON.stringify(variants[name])});`,
+      ...(sharedVariants ? [`import { variants } from '../shared/${source}.variants.js';`] : []),
+      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args}, ${sharedVariants ? 'variants' : JSON.stringify(variants[name])});`,
       `export default ${name};`,
     ].join('\n'));
   }

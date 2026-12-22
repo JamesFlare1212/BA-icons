@@ -2,7 +2,7 @@
 
 [浏览图标](https://jamesflare1212.github.io/BA-icons/) · [使用文档](https://jamesflare1212.github.io/BA-icons/?view=docs) · [更新记录](CHANGELOG.md)
 
-**1,472 个图标，三种手绘风格，共 4,416 份 SVG**。可直接下载，也可在 React 18.3 和 19 中使用。支持 TypeScript、ESM、CommonJS 和服务端渲染。
+**1,813 个图标，三种手绘风格，共 5,439 份 SVG**。可直接下载，也可在 React 18.3 和 19 中使用。支持 TypeScript、ESM、CommonJS 和服务端渲染。
 
 <picture>
   <source media="(max-width: 640px)" srcset="docs/styles-mobile.svg">
@@ -20,7 +20,7 @@
 直接从 GitHub 安装，需要 Node.js 22 或更新版本。只使用 SVG 或 JSON 时也可以[直接下载](https://jamesflare1212.github.io/BA-icons/?view=docs#svg)。
 
 ```sh
-pnpm add github:JamesFlare1212/BA-icons#v3.1.0
+pnpm add github:JamesFlare1212/BA-icons#v3.1.1
 ```
 
 安装后使用包名 `@ba/unit-icons` 导入组件。
@@ -75,8 +75,8 @@ export function Aircraft() {
 | 图标 | 数量 | 分类名 |
 | --- | ---: | --- |
 | [单位与徽记](artwork/thumbnails) | 678 | `units` |
-| [武器与挂架](artwork/weapons) | 531 | `weapons` |
-| [弹药](artwork/ammo) | 150 | `ammo` |
+| [武器与挂架](https://jamesflare1212.github.io/BA-icons/?category=weapons) | 612 | `weapons` |
+| [弹药](https://jamesflare1212.github.io/BA-icons/?category=ammo) | 410 | `ammo` |
 | [属性与指令](artwork/icons) | 90 | `attributes` |
 | [界面控件](artwork/chrome) | 17 | `controls` |
 | [旗帜](artwork/flags) | 6 | `flags` |
@@ -113,7 +113,9 @@ const tanks = searchIcons('艾布拉姆斯 SEP', { role: 'tank', faction: 'us' }
 const aircraft = iconMetadata.RuSu57Icon;
 ```
 
-阵营描述游戏中使用该图形的一方，共用图形标记为 `shared`，未指定或无法确认时标记为 `neutral`。首次收录指本库可核对的最早版本。
+阵营按游戏中使用该型号的一方归类。双方使用同一型号或通用符号时标记为 `shared`，未指定或无法确认时标记为 `neutral`。`since` 指组件名首次收录的版本。
+
+不同型号可以复用图稿。例如 [Buk M2 与 RIM-162](https://jamesflare1212.github.io/BA-icons/?q=ammo%2FAMMO_BUK_M2) 分别使用 `AmmoBukM2Icon`（俄方）和 `AmmoRim162Icon`（美方）。按型号分别检索，输入完整素材键 `ammo/AMMO_BUK_M2` 可查到两者。
 
 `@ba/unit-icons/catalog` 只提供分组名称清单和类型。选图器可以先读取 `iconNames`，再用 `@ba/unit-icons/dynamic` 加载需要的分组。
 
@@ -177,4 +179,4 @@ pnpm pack
 
 [Solid 手稿](artwork) 和 [Outline、Compact 手稿](variants) 是图形来源。每款先放大对照原稿，再按实际尺寸检查深浅背景下的轮廓、开孔和留白。两轮通过后，同步提交 SVG、[Solid 评审](artwork/reviews.json)、[双款评审](variants/reviews.json) 和名称清单。本批图标由 AI 代理逐图目视复核。
 
-新增图标须同时维护[元数据](metadata/icons.json)和[分类词表](metadata/roles.json)。[共用图稿](artwork/shared.json) 仅用于 Solid。`iconMetadata` 中的 `shape` 标识 Solid 原稿，`sameShape` 列出其他同形组件。构建会校验路径和评审记录。用 `pnpm run examples` 刷新图例，用 `pnpm run site` 生成 `dist/site`。GitHub Pages 从 `gh-pages` 分支根目录发布该目录的内容。素材来源与许可见 [NOTICE.md](NOTICE.md)。
+新增图标须同时维护[元数据](metadata/icons.json)和[分类词表](metadata/roles.json)。`iconMetadata` 中的 `shape` 标识 Solid 原稿，`sameShape` 列出其他同形组件，`copyOf` 指向三款图稿的来源组件。详见[共用图稿规则](docs/design.md#共用图稿)。构建会校验路径和评审记录。用 `pnpm run examples` 刷新图例，用 `pnpm run site` 生成 `dist/site`。GitHub Pages 从 `gh-pages` 分支根目录发布该目录的内容。素材来源与许可见 [NOTICE.md](NOTICE.md)。

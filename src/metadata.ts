@@ -19,6 +19,7 @@ export interface IconMetadata {
   readonly since: string;
   readonly aliases: readonly string[];
   readonly shape: IconName;
+  readonly copyOf?: IconName;
   readonly sameShape: readonly IconName[];
   readonly tags: readonly string[];
   readonly width: 24 | 48;
@@ -30,9 +31,9 @@ export type IconFilters = Partial<Pick<IconMetadata,
 >>;
 
 const factions = {
-  us: ['美国', '美军', '美方', 'USA', 'United States'],
+  us: ['美国', '美军', '美方', '美军及盟友', 'USA', 'United States', 'US & allies'],
   ru: ['俄罗斯', '俄军', '俄方', 'Russia'],
-  shared: ['共用', '双方', 'shared'],
+  shared: ['共用', '双方', '双方共用', 'shared'],
   neutral: ['通用', '未分类', 'neutral'],
 };
 const categories = {
@@ -44,13 +45,15 @@ const similar: Record<string, string> = { 'а': 'a', 'с': 'c', 'т': 't', 'м':
 
 function normalize(value: string) {
   return value.normalize('NFKD').toLowerCase()
+    .replaceAll('×', 'x')
     .replace(/[астм]/g, ch => similar[ch]!)
     .replace(/[^\p{L}\p{N}]/gu, '');
 }
 
 function buildIndex() {
   return Object.values(iconMetadata).map(row => {
-    const primary = [row.name, row.key, row.label, row.labelZh].map(normalize);
+    const primary = [row.name, row.label, row.labelZh].map(normalize);
+    if (!row.copyOf) primary.push(normalize(row.key));
     const keywords = [
       row.family || '', ...row.aliases, ...row.tags, row.category, categories[row.category],
       ...factions[row.faction],
