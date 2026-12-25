@@ -2,11 +2,16 @@ import { aliases, builds, latestVersion, type GameVersion } from './catalog/sele
 
 export { latestVersion, type GameVersion };
 export type VersionSelector = string | number;
-export type VersionSource = VersionSelector | { readonly version: string; readonly buildId?: number };
+export interface VersionSnapshot {
+  readonly version: string;
+  readonly buildId?: number;
+}
+export type VersionSource = VersionSelector | VersionSnapshot;
 export type VersionStrategy = 'exact' | 'nearest' | 'previous';
 export interface VersionOptions {
   readonly strategy?: VersionStrategy;
   readonly crossSeriesTieBreak?: 'newer' | 'older';
+  readonly sameSeriesOnly?: boolean;
 }
 
 export interface VersionMatch {
@@ -42,13 +47,17 @@ function compare(a: number[], b: number[]) {
   return 0;
 }
 
+function sameSeries(a: number[], b: number[]) {
+  return a[0] === b[0] && a[1] === b[1];
+}
+
 function preferNext(target: number[], previous: number[], next: number[], tieBreak: 'newer' | 'older') {
   const index = next.findIndex((part, i) => part !== previous[i]);
   const value = target[index] ?? -1;
   const newerDistance = next[index]! - value;
   const olderDistance = value - (previous[index] ?? -1);
   if (newerDistance !== olderDistance) return newerDistance < olderDistance;
-  return index < 2 && tieBreak === 'newer';
+  return !sameSeries(previous, next) && tieBreak === 'newer';
 }
 
 const candidates = builds.flatMap(info => {
@@ -67,14 +76,25 @@ for (const info of builds) {
 for (const [alias, version] of Object.entries(aliases)) selectors.set(alias, selectors.get(version)!);
 selectors.set('latest', selectors.get(latestVersion)!);
 
-export function resolveMatch(
-  selector: VersionSelector = 'latest',
-  { strategy = 'nearest', crossSeriesTieBreak = 'newer' }: VersionOptions = {},
-): BuildMatch {
+export function validateVersionOptions({
+  strategy = 'nearest', crossSeriesTieBreak = 'newer', sameSeriesOnly = false,
+}: VersionOptions) {
   if (strategy !== 'exact' && strategy !== 'nearest' && strategy !== 'previous')
     throw new RangeError('Unknown version strategy: ' + strategy);
   if (crossSeriesTieBreak !== 'newer' && crossSeriesTieBreak !== 'older')
     throw new RangeError('Unknown cross-series tie break: ' + crossSeriesTieBreak);
+  if (typeof sameSeriesOnly !== 'boolean') throw new TypeError('sameSeriesOnly must be a boolean');
+  return { strategy, crossSeriesTieBreak, sameSeriesOnly };
+}
+
+export function resolveMatch(selector: VersionSource = 'latest', options: VersionOptions = {}): BuildMatch {
+  const { strategy, crossSeriesTieBreak, sameSeriesOnly } = validateVersionOptions(options);
+  if (selector && typeof selector === 'object') {
+    const info = selectors.get(selector.version);
+    if (!info || info.version !== selector.version || (selector.buildId !== undefined && info.buildId !== selector.buildId))
+      throw new RangeError('Unknown Broken Arrow snapshot: ' + selector.version);
+    return info;
+  }
   if (typeof selector !== 'string' && !Number.isSafeInteger(selector))
     throw new RangeError('Expected a version string or integer Steam build ID');
   const info = selectors.get(String(selector));
@@ -84,6 +104,7 @@ export function resolveMatch(
     let previous, next;
     for (const candidate of candidates) {
       if (candidate.info.channel !== target.channel) continue;
+      if (sameSeriesOnly && !sameSeries(candidate.parts, target.parts)) continue;
       if (compare(candidate.parts, target.parts) <= 0) previous = candidate;
       else {
         next = candidate;
@@ -96,7 +117,7 @@ export function resolveMatch(
     if (chosen) {
       return {
         ...chosen.info, requestedVersion: String(selector), fallback: true, direction: useNext ? 'newer' : 'older',
-        sameSeries: chosen.parts[0] === target.parts[0] && chosen.parts[1] === target.parts[1],
+        sameSeries: sameSeries(chosen.parts, target.parts),
       };
     }
   }
@@ -104,11 +125,7 @@ export function resolveMatch(
 }
 
 export function sourceVersion(source?: VersionSource, options?: VersionOptions): GameVersion {
-  if (!source || typeof source !== 'object') return resolveMatch(source, options).version;
-  const info = selectors.get(source.version);
-  if (!info || info.version !== source.version || (source.buildId !== undefined && info.buildId !== source.buildId))
-    throw new RangeError('Unknown Broken Arrow snapshot: ' + source.version);
-  return info.version;
+  return resolveMatch(source, options).version;
 }
 
 export function selectionVersion(selected: GameVersion, requested?: VersionSource, options?: VersionOptions): GameVersion {

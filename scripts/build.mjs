@@ -144,8 +144,10 @@ function writeVersions() {
     "import type { GameVersion, IconKind, IconMatch } from '../versions.js';",
     `export const keys: Readonly<Record<IconName, string>> = ${JSON.stringify(keys)};`,
     'type Binding = readonly [IconKind, number, IconName, IconMatch];',
-    `export const groups: readonly { versions: readonly GameVersion[]; bindings: readonly Binding[] }[] = JSON.parse(${JSON.stringify(
-      JSON.stringify(groups.filter(g => g.bindings.length).map(({ versions, bindings }) => ({ versions, bindings })))
+    'type Group = { versions: readonly GameVersion[]; bindings: readonly Binding[]; optionReplacements?: Readonly<Record<number, number>> };',
+    `export const groups: readonly Group[] = JSON.parse(${JSON.stringify(
+      JSON.stringify(groups.filter(g => g.bindings.length || g.optionReplacements)
+        .map(({ versions, bindings, optionReplacements }) => ({ versions, bindings, optionReplacements })))
     )});`,
   ].join('\n'));
   return history.drawings;

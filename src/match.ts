@@ -2,7 +2,7 @@ import type { IconName } from './catalog/index.js';
 import { isIconInVersion, sourceVersion, type GameVersion, type VersionOptions, type VersionSource } from './game.js';
 import { iconMetadata, searchIcons, type IconFilters } from './metadata.js';
 import { selectionVersion } from './resolve.js';
-import { getLoadoutIcon, getVersionIcon, type IconKind, type LoadoutSource } from './versions.js';
+import { getLoadoutIcon, getOptionIcon, getVersionIcon, type IconKind, type LoadoutSource } from './versions.js';
 
 export interface IconSelection {
   readonly name: IconName;
@@ -10,6 +10,7 @@ export interface IconSelection {
 }
 
 type NamedIcon = { readonly name: string };
+type RowId = number | { readonly id: number };
 type CatalogRow = { readonly id?: number; readonly icon: NamedIcon | null };
 export type IconInput =
   | string
@@ -64,8 +65,10 @@ export function iconsFor(source?: VersionSource, options?: VersionOptions) {
   return {
     gameVersion,
     match: (input: IconInput) => matchIcon(input, gameVersion),
-    get: (kind: IconKind, row: number | { readonly id: number }) =>
+    get: (kind: IconKind, row: RowId) =>
       select({ kind, id: typeof row === 'number' ? row : row.id }, gameVersion),
+    option: (row: RowId | null | undefined) =>
+      row == null ? undefined : select(getOptionIcon(typeof row === 'number' ? row : row.id, gameVersion), gameVersion),
     search: (query = '', filters?: Omit<IconFilters, 'gameVersion' | keyof VersionOptions>) =>
       searchIcons(query, { ...filters, gameVersion }),
   };

@@ -101,20 +101,26 @@ const svg = old && toSvg(getIconData(old, 'compact'));
 const game = iconsFor('1.1.0', { strategy: 'previous' });
 const unit = game.get('units', 453);
 const tanks = game.search('', { role: 'tank' });`)}
-      <p>${t('使用 BA-Units 时，配装结果已经包含版本，可以直接传给 matchIcon。单独的记录没有版本，先绑定目录，再传入记录或 ID。','With BA-Units, a loadout includes its version and can go straight into matchIcon. For individual records or IDs, bind the catalog first.')}</p>
+      <p>${t('由 BA-Units 选择版本后，传入目录以绑定实际版本和 Steam Build ID。用 matchIcon(loadout) 显示整套配装，用 game.option 显示单个选项。','Let BA-Units choose the version, then pass its catalog to bind the resolved version and Steam build ID. Use matchIcon(loadout) for the equipped unit and game.option for one option.')}</p>
       ${example(`import { loadVersion } from '@ba/units/core';
 import { matchIcon, iconsFor } from '@ba/unit-icons/match';
 
-const catalog = await loadVersion('1.1.0.2');
+const catalog = await loadVersion('1.3.0.2', {
+  strategy: 'previous', sameSeriesOnly: true
+});
 const game = iconsFor(catalog);
-const base = game.match(catalog.getUnit(453));
-const loadout = catalog.getLoadout(453, [1949]);
+const loadout = catalog.getLoadout(136, [3038]);
 const equipped = matchIcon(loadout);
-const ammo = game.get('ammunition', 147);`)}
+const display = game.option(catalog.getOption(3038));
+const picture = game.get('options', 3038);
+const override = game.get('unitOverrides', 3038);`)}
+      <p>${t('game.option 接受记录或 ID。只有通用改装图 UiModificationIcon 才会优先使用该选项的同版标识覆盖，其次使用替换单位的标识。保留具体型号和 UiAmmoTypeIcon，空项返回 undefined。','game.option accepts a record or ID. Only a generic UiModificationIcon can use the option’s own thumbnail override or, second, the replacement unit’s icon from that build. Specific models and UiAmmoTypeIcon stay intact. Empty options return undefined.')}</p>
       <p>${t('与 BA-Units 一样，默认使用 nearest 选择最近版本。previous 只允许同版或更早的版本，exact 只允许精确匹配。正式版和 PTE 分开匹配。无可用版本时 API 抛出 RangeError，已选版本缺少 ID 时返回 undefined。','Like BA-Units, icon lookups default to nearest. Use previous to exclude later builds or exact to disable fallback. Public and PTE builds stay separate. The API throws RangeError for an unavailable version and returns undefined for an unmapped ID.')}</p>
+      <p>${t('sameSeriesOnly 默认为 false。设为 true 时只允许回退到主、次版本号均相同的版本。','sameSeriesOnly defaults to false. Set it to true to restrict fallback to the same major and minor version.')}</p>
       <p>${t('配装和已匹配的图标都绑定了实际版本。版本冲突会抛出 RangeError。若要换版，传入组件名，如 matchIcon(old.name, "latest")。','Loadouts and icon selections carry their resolved version. Conflicting versions throw RangeError. To switch builds, pass the component name, as in matchIcon(old.name, "latest").')}</p>
       <p>${t('版本等距时，同系列选旧版，跨系列选新版。跨系列时可用 crossSeriesTieBreak="older" 取旧版。网站无法按指定策略匹配时，请从列表中选择可用版本。','Ties favor the older build within a series and the newer build across series. Set crossSeriesTieBreak to "older" to prefer the older series. If no build qualifies, choose one from the list.')}</p>
       <p><a href="?gameVersion=1.4.0&amp;icon=Dlc2EstsofIcon">${t('查看 1.4.0 的最近版本','Nearest build for 1.4.0')}</a> ·
+      <a href="?gameVersion=1.4.0&amp;sameSeriesOnly=true&amp;icon=Dlc2EstsofIcon">${t('仅匹配 1.4 系列','Limit to the 1.4 series')}</a> ·
       <a href="?gameVersion=1.4.0&amp;strategy=exact&amp;icon=Dlc2EstsofIcon">${t('尝试精确匹配 1.4.0','Try an exact match for 1.4.0')}</a></p>
       <p>${t('支持 units、weapons、ammunition、countries、options 和 unitOverrides。最后两项分别按选项 ID 查改装图标和单位替换图标。match 为 generic 时使用通用占位图。','Look up units, weapons, ammunition, countries, options or unitOverrides. The last two use option IDs for the option picture and replacement unit thumbnail. A generic match is a placeholder.')}</p>
       <p>${t('默认版本为 latest。用 gameVersion="1.08" 选择旧版手稿，或用 getIconData(name, variant, gameVersion) 读取数据。按名称直接渲染只切换手稿。需要过滤该版不存在的图标时，使用 matchIcon。','The default is latest. Use gameVersion="1.08" or getIconData(name, variant, gameVersion) for older drawings. Direct rendering selects artwork only. Use matchIcon to enforce availability.')}</p>

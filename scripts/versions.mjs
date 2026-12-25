@@ -46,7 +46,14 @@ const sources = new Set();
 const seen = new Map();
 const releases = [];
 const bindings = new Map();
+const replacements = new Map();
 const revisions = new Map();
+
+function record(map, row, version) {
+  const key = JSON.stringify(row);
+  if (!map.has(key)) map.set(key, []);
+  map.get(key).push(version);
+}
 
 function verifyImage({ file }) {
   if (checkedFiles.has(file)) return;
@@ -59,9 +66,7 @@ function inventory(raw) {
   const assets = new Set();
   for (const [name, pair] of artworkSources(raw)) {
     const digest = key => key ? raw.assets[key].file.slice(7, -4) : null;
-    const key = JSON.stringify([name, digest(pair.solid), digest(pair.outline)]);
-    if (!revisions.has(key)) revisions.set(key, []);
-    revisions.get(key).push(raw.version);
+    record(revisions, [name, digest(pair.solid), digest(pair.outline)], raw.version);
   }
   for (const asset of Object.values(raw.assets)) {
     const name = assetName(asset);
@@ -173,9 +178,9 @@ function audit(catalog, raw) {
       }
       available.add(name);
       matches[match] = (matches[match] ?? 0) + 1;
-      const key = JSON.stringify([kind, row.id, name, match]);
-      if (!bindings.has(key)) bindings.set(key, []);
-      bindings.get(key).push(version);
+      record(bindings, [kind, row.id, name, match], version);
+      if (kind === 'options' && match === 'generic' && row.replaceUnitId != null)
+        record(replacements, [row.id, row.replaceUnitId], version);
     }
   }
   assert.deepEqual(unresolved, raw.unresolved);
@@ -224,6 +229,10 @@ function group(versions) {
 }
 for (const [name, versions] of [...seen].sort()) group(versions).names.push(name);
 for (const [row, versions] of bindings) group(versions).bindings.push(JSON.parse(row));
+for (const [row, versions] of replacements) {
+  const [id, unitId] = JSON.parse(row);
+  (group(versions).optionReplacements ??= {})[id] = unitId;
+}
 const result = { schemaVersion: 1, latest, aliases, versions: releases, groups: [...groups.values()] };
 const content = JSON.stringify(result, null, 2)
   .replace(/\[\n +"\w+",\n +\d+,\n +"\w+",\n +"\w+"\n +\]/g, row => JSON.stringify(JSON.parse(row))) + '\n';

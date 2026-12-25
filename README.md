@@ -20,10 +20,12 @@
 直接从 GitHub 安装，需要 Node.js 22 或更新版本。只使用 SVG 或 JSON 时也可以[直接下载](https://jamesflare1212.github.io/BA-icons/?view=docs#svg)。
 
 ```sh
-pnpm add github:JamesFlare1212/BA-icons#v3.2.0
+pnpm add github:JamesFlare1212/BA-icons#v3.2.1
 ```
 
 安装后使用包名 `@ba/unit-icons` 导入组件。建议固定提交。游戏版本查询需要图标库 3.2.0 或更新版本。本地可在本仓库运行 `pnpm pack`，再在应用中安装生成的 tgz。
+
+`sameSeriesOnly`、`game.option` 和 `getOptionIcon` 从 3.2.1 起可用。也可以下载[预构建组件包](https://github.com/JamesFlare1212/BA-icons/releases/download/v3.2.1/ba-unit-icons-3.2.1.tgz)。
 
 <details>
 <summary>pnpm 提示不允许运行构建脚本时怎么办？</summary>
@@ -133,29 +135,35 @@ const latest = booker && matchIcon(booker.name, 'latest');
 
 `matchIcon` 和 `game.match` 对已知组件名和完整素材键做精确匹配。选定版本没有该项时返回 `undefined`。共用素材键指向源组件，具体型号请用表名和同版 ID，例如 `matchIcon({ kind: 'units', id: 453 }, '1.08')`。普通文本优先匹配完整中英文名称，再考虑省略空格或标点的写法、类型和别名。`game.search(query)` 可列出相似候选。
 
-### 与 BA-Units 1.3 配合
+### 与 BA-Units 1.4.1 配合
 
-已有配装时直接传给 `matchIcon`。它使用配装的实际版本、替换单位和最终标识覆盖。单独的单位、改装、武器、弹药和国家记录不带游戏版本，先用 `iconsFor(catalog)` 绑定一次，再传记录或 ID。按记录匹配会识别共用同一素材的不同型号。
+让 BA-Units 选择一次游戏版本，再用 `iconsFor(catalog)` 绑定实际版本和 Steam Build ID。单独的记录不带版本，请传同一目录中的记录或 ID。两个库可独立离线使用。
 
 ```tsx
 import { loadVersion } from '@ba/units/core';
 import { iconsFor, matchIcon } from '@ba/unit-icons/match';
 import { Icon } from '@ba/unit-icons/dynamic';
 
-const catalog = await loadVersion('1.1.0.2');
+const catalog = await loadVersion('1.3.0.2', { strategy: 'previous', sameSeriesOnly: true });
 const game = iconsFor(catalog);
-const loadout = catalog.getLoadout(453, [1949]);
+const loadout = catalog.getLoadout(136, [3038]);
 const equipped = matchIcon(loadout);
 const preview = equipped && <Icon {...equipped} title={loadout.name} />;
 
-const base = game.match(catalog.getUnit(453));
-const picture = game.match(catalog.getOption(1949));
-const replacement = game.get('unitOverrides', 1949);
+const option = catalog.getOption(3038);
+const display = game.option(option);
+const badge = display && <Icon {...display} variant="compact" />;
+const picture = game.get('options', 3038);
+const override = game.get('unitOverrides', 3038);
 const weapons = loadout.weapons.map(({ weaponId }) => game.get('weapons', weaponId));
 const ammo = game.match(catalog.getAmmunition(147));
 ```
 
-这个配装在 1.0.8.rc2 显示旧版 `UsBookerIcon`，在 1.1.0.2 使用独立的 `UsBooker50MmIcon`。配装选项自身的图标和配装后的单位标识是两个不同字段。替换整个单位时，选项图标按实际配装中的武器或弹药区分共用图稿的型号。仅有 `row.icon` 时也可以用 `game.match(row.icon)`，精确型号需要完整记录或表名与 ID。
+此例实际使用 `1.3.0.1`。按用途选择接口。
+
+- **选项列表**用 `game.option(3038)` 或 `game.option(option)`。仅当选项图是通用的 `UiModificationIcon` 时，依次尝试同版、同选项的标识覆盖和 `replaceUnitId` 指向的单位标识，均不可用时保留通用图。精确图、武器与弹药型号、`UiAmmoTypeIcon` 保持原样。`EMPTY` 和缺失项返回 `undefined`。
+- **原始映射**用 `game.get('options', id)` 或 `game.match(option)` 查选项图，用 `game.get('unitOverrides', id)` 查单位标识覆盖，分别对应 `option.icon` 和 `option.unitIcon`。本例的选项图为 `UiModificationIcon`，列表显示 `Dlc3SpecnazVympelRpoIcon`。
+- **整套配装**用 `matchIcon(loadout)`，它会考虑所有已选项和最终单位。只显示一个选项时，无需构造配装。
 
 ### 选择版本和回退策略
 
@@ -172,7 +180,8 @@ const inBeta = isIconInVersion('WeaponTowM41AeroIcon', 27097349);
 ```
 
 - `latest` 是默认版本。指定未收录的游戏版本时，默认策略 `nearest` 选择同渠道最近版本。同系列等距选旧版，跨系列等距选新版。比如 `1.4.0` 默认匹配 `1.5.0`，传 `{ crossSeriesTieBreak: 'older' }` 时匹配 `1.3.0.1`。
-- `previous` 只允许同版或更早版本，`exact` 只允许精确版本、已知别名或 Build ID。网站链接也可以传 `strategy` 和 `crossSeriesTieBreak`。
+- `previous` 只允许同版或更早版本，`exact` 只允许精确版本、已知别名或 Build ID。
+- `sameSeriesOnly` 默认 `false`，传 `true` 将回退限制在相同主、次版本号内。例如 `1.4.0` 没有同系列快照，`1.1.0` 在 `previous` 下没有同系列旧版，两者都会抛出 `RangeError`。传入非布尔值会抛出 `TypeError`。网站链接支持 `strategy`、`crossSeriesTieBreak` 和 `sameSeriesOnly=true`。
 - 两段版本号表示系列末尾。正式版与 PTE 分开匹配。未知 Build ID、无效格式或无可用版本时抛出 `RangeError`。可从 `resolveVersion` 读取 `requestedVersion`、`version`、`fallback`、`sameSeries` 和 `direction`。
 - 已解析的目录或配装按实际 `version` 使用，附带的 `buildId` 必须一致。版本冲突会报错。同版缺失的 ID 返回 `undefined`。例如单位 718 在 1.3.0.1 是 `Dlc2EstsofIcon`，在 1.5.0.2 是 `UsOfficerEstIcon`。
 - 搜索和网站默认使用最新正式版。跨版本浏览用 `searchIcons('', { gameVersion: 'all' })` 或在网站选择“全部版本”。`since` 只表示首次收录该组件的图标库版本。
@@ -192,7 +201,7 @@ const inBeta = isIconInVersion('WeaponTowM41AeroIcon', 27097349);
 
 ### 历史图稿与配装
 
-配装会替换单位或单位标识。用 `getLoadoutIcon` 取得最终组件，再将同一个配装结果传给渲染器。选项本身的图标仍用 `getVersionIcon('options', id, loadout)` 查询。
+在 `@ba/unit-icons/versions` 中，用 `getLoadoutIcon(loadout)` 取得最终单位标识，`getOptionIcon(id, loadout)` 取得选项显示图，`getVersionIcon('options', id, loadout)` 取得选项原图。这些接口返回 `IconRef` 或 `undefined`，渲染时请传入同一个版本来源。
 
 ```tsx
 import { getLoadoutIcon } from '@ba/unit-icons/versions';
@@ -210,7 +219,7 @@ const preview = ref && <Icon name={ref.name} gameVersion={loadout} title={loadou
 
 纯 JSON 需要历史图形时读取 `@ba/unit-icons/data/history.json`。用 `copies[name] ?? name` 定位源组件，在 `drawings[源组件]` 中选择 `variant` 一致且 `versions` 包含完整版本号的记录，取其 `data` 并保留请求的组件名。没有对应记录时使用该风格的基础 JSON。
 
-纯 JSON 可读 [`@ba/unit-icons/versions.json`](metadata/versions.json)。`groups` 按相同的适用版本集合去重。合并所有 `versions` 含目标完整版本号的组，`names` 为组件名，`bindings` 每行依次为表名、ID、组件名、匹配方式。素材键见 [icons.json](icons.json)。
+纯 JSON 可读 [`@ba/unit-icons/versions.json`](metadata/versions.json)。`groups` 按相同的适用版本集合去重。合并所有 `versions` 含目标完整版本号的组，`names` 为组件名，`bindings` 每行依次为表名、ID、组件名、匹配方式。可选的 `optionReplacements` 将通用选项 ID 映射到替换单位 ID。素材键见 [icons.json](icons.json)。
 
 ## 按名称查找和加载
 
@@ -288,6 +297,8 @@ pnpm pack
 ```
 
 常规构建和测试只用仓库内的版本快照。更新版本时，先在 BA-Units 运行 `pnpm build`，再在本仓库运行 `pnpm sync:versions ../BA-Units`。用 `pnpm check:versions ../BA-Units` 只读复核两份索引、构建标识、数据与图片摘要、映射和快照差异。两个命令默认读取同级 BA-Units。遇到共用素材且显示名称不足以区分的型号，在 [型号对照表](metadata/models.json) 中按来源图标与完整内部名核对。同步后运行 `pnpm test`。
+
+跨库验证前先分别构建 BA-Units 和 BA-icons，再在本仓库执行 `pnpm run check:integration`，核对版本回退、配装和选项显示。第一个参数可指定 BA-Units 根目录，默认 `../BA-Units`。
 
 本地审阅需要已构建的两个仓库，另需 Python、Pillow 和 NumPy。运行 `pnpm review:history ../BA-Units` 后，在浏览器中打开 `review/index.html`。页面直接读取本地归档和构建的 SVG，标记保存在当前浏览器，可导出和合并 JSON。审阅输出独立于 `dist`，不会随构建清空，也不进入安装包或公开网站。图稿和评审规则见[历史手稿](docs/design.md#历史手稿)。
 

@@ -1,5 +1,11 @@
 # 更新记录
 
+## 3.2.1
+
+- 与 BA-Units 1.4.1 对齐版本选择。支持 `sameSeriesOnly`，按已解析目录或配装的实际版本校验 Steam Build ID。
+- 新增 `iconsFor(...).option(idOrRow)` 和 `getOptionIcon`，通用改装图可使用同版选项的标识覆盖或替换单位图。原始选项图和单位标识仍可分别查询。
+- 更新 22 个游戏版本的映射索引。A222 Bereg 的多用途混装保留通用弹药图标。新增 `pnpm run check:integration`，用于核对两库的版本回退、图标映射和配装结果。
+
 ## 3.2.0
 
 - 覆盖 BA-Units 的 21 个正式版和 1 个 PTE，为 372 个素材键补齐 1,060 份历史 SVG。新增 PTE 专属的 `WeaponTowM41AeroIcon`，全库共 1,814 个组件名、5,442 份基础 SVG。

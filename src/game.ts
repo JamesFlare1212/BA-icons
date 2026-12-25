@@ -1,13 +1,12 @@
 import type { IconName } from './catalog/index.js';
 import { groups, versions } from './catalog/releases.js';
 import {
-  resolveMatch, sourceVersion, type GameVersion, type VersionMatch, type VersionOptions, type VersionSelector,
-  type VersionSource,
+  resolveMatch, sourceVersion, type GameVersion, type VersionMatch, type VersionOptions, type VersionSource,
 } from './resolve.js';
 
 export { versions, sourceVersion };
 export { latestVersion } from './resolve.js';
-export type { GameVersion, VersionMatch, VersionOptions, VersionSelector, VersionSource, VersionStrategy } from './resolve.js';
+export type { GameVersion, VersionMatch, VersionOptions, VersionSelector, VersionSnapshot, VersionSource, VersionStrategy } from './resolve.js';
 export type IconMatch = 'asset' | 'model' | 'attribute' | 'weapon' | 'ammunition' | 'generic';
 
 export interface VersionInfo {
@@ -49,7 +48,7 @@ for (const group of groups) {
   for (const name of group.names) availability.set(name, group.versions);
 }
 
-export function resolveVersion(selector?: VersionSelector, options?: VersionOptions): VersionResolution {
+export function resolveVersion(selector?: VersionSource, options?: VersionOptions): VersionResolution {
   const match = resolveMatch(selector, options);
   const info = exact.get(match.version)!;
   return match.fallback ? { ...info, ...match } : info;

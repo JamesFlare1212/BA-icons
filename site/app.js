@@ -68,9 +68,15 @@ function route() {
   let versionError;
   if (q('gameVersion') === 'all') gameVersion = undefined;
   else if (q('gameVersion')) {
-    const options = { strategy: q('strategy') || 'nearest', crossSeriesTieBreak: q('crossSeriesTieBreak') || undefined };
+    const options = {
+      strategy: q('strategy') || 'nearest',
+      crossSeriesTieBreak: q('crossSeriesTieBreak') || undefined,
+      sameSeriesOnly: q('sameSeriesOnly') || undefined,
+    };
     try {
-      const match = resolveVersion(q('gameVersion'), options);
+      if (options.sameSeriesOnly && !['true', 'false'].includes(options.sameSeriesOnly))
+        throw new RangeError('Invalid sameSeriesOnly');
+      const match = resolveVersion(q('gameVersion'), { ...options, sameSeriesOnly: options.sameSeriesOnly === 'true' });
       gameVersion = match.version;
       if (match.fallback) tell(t(
         `${match.requestedVersion} 未收录，已使用 ${gameVersion}`,
@@ -328,6 +334,7 @@ function unavailableVersion() {
     ${item ? t(`请选择支持“${esc(label(item))}”的版本。`, `Choose a version that supports ${esc(label(item))}.`)
       : t('请选择一个可用版本。','Choose an available version.')}</p>
     ${tieBreak ? `<code>crossSeriesTieBreak=${esc(tieBreak)}</code>` : ''}
+    ${versionError.sameSeriesOnly ? `<code>sameSeriesOnly=${esc(versionError.sameSeriesOnly)}</code>` : ''}
     ${['public', 'openbeta'].map(channel => {
       const builds = choices.filter(v => v.channel === channel);
       if (!builds.length) return '';

@@ -1,6 +1,6 @@
 {
   "name": "@ba/unit-icons",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "homepage": "https://jamesflare1212.github.io/BA-icons/",
   "private": true,
   "description": "Broken Arrow icons in three hand-drawn styles for SVG, React and framework-independent rendering.",
@@ -185,6 +185,7 @@
   "scripts": {
     "sync:versions": "node scripts/versions.mjs",
     "check:versions": "node scripts/versions.mjs --check",
+    "check:integration": "node scripts/check-integration.mjs",
     "review:history": "node scripts/review-history.mjs",
     "build": "node scripts/build.mjs",
     "site": "node scripts/build.mjs && node scripts/site.mjs",

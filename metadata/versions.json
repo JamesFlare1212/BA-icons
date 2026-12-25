@@ -19,12 +19,12 @@
         "asset": 2249,
         "model": 785,
         "attribute": 362,
-        "ammunition": 33,
+        "ammunition": 32,
         "weapon": 12,
-        "generic": 32
+        "generic": 33
       },
       "unresolved": [],
-      "dataSha256": "703ee89886fc3783f1b9f1e8434356da8c9fff418d5fd8a43990386db7ff5442",
+      "dataSha256": "8109796ffbb8d3987740135907899ef82c75fc3940cf087af2714f7a0677624f",
       "assetsSha256": "a5d407baf20a9cfa564e8d2693aafeb6dbfe3be6064bc4bf2738b8e7baa48b04"
     },
     {
@@ -39,12 +39,12 @@
         "asset": 2249,
         "model": 785,
         "attribute": 362,
-        "ammunition": 33,
+        "ammunition": 32,
         "weapon": 12,
-        "generic": 32
+        "generic": 33
       },
       "unresolved": [],
-      "dataSha256": "a47af3f83551fcfeaed4b359d2d95a130aa4c6acb5060baff89e85a194d12fcc",
+      "dataSha256": "cc7a1e4b9f7637f1ca995e2688d2a918029ecd08f7c628f6bf435c4ee7373335",
       "assetsSha256": "f3679c1040ebd117127dc01ca5ad528a893d69c83575cefa7a00b31c231e0600"
     },
     {
@@ -59,12 +59,12 @@
         "asset": 2283,
         "model": 809,
         "attribute": 357,
-        "ammunition": 34,
-        "generic": 52,
+        "ammunition": 33,
+        "generic": 53,
         "weapon": 14
       },
       "unresolved": [],
-      "dataSha256": "70861bb67f7b8186da26906aa4b508b0cd234ad171471731b134dc2c2c553b2f",
+      "dataSha256": "e68bb9cf333fceb3a41dd02a336cd9bbac82f12048b7d57cf7379ce11ddb2e41",
       "assetsSha256": "c65d795bea68cfd028515eeb02711dc748debaa0eaf84ae6ccf29176ca739a3c"
     },
     {
@@ -79,12 +79,12 @@
         "asset": 2303,
         "model": 820,
         "attribute": 357,
-        "ammunition": 34,
-        "generic": 52,
+        "ammunition": 33,
+        "generic": 53,
         "weapon": 14
       },
       "unresolved": [],
-      "dataSha256": "820df455620aca478832438f8f8b960e76d6804eebc1ef30e4fd7d5987fbf425",
+      "dataSha256": "e8c4f4f2c80a1691d8a19ceafa68e1ffa26128bae0392f13dfeab502dd0897d0",
       "assetsSha256": "39d1fda7db7b96ba46b32ee0ea31168a0394f1b90c5cbc2867443eaf3b4453a8"
     },
     {
@@ -99,12 +99,12 @@
         "asset": 2303,
         "model": 821,
         "attribute": 357,
-        "ammunition": 34,
-        "generic": 52,
+        "ammunition": 33,
+        "generic": 53,
         "weapon": 14
       },
       "unresolved": [],
-      "dataSha256": "e33c6315e42008abdcdf2d0e400577a224c797bed023ddf26bc466ca5a76ba14",
+      "dataSha256": "b28270b75cef433694c2881e02b4d38af9cd60f268aace7837073e7552109a03",
       "assetsSha256": "5c2fdaca441a426a4c514848b5ca8378b0cb4e835a1e3d6b770c947c9c1be85d"
     },
     {
@@ -119,8 +119,8 @@
         "asset": 2302,
         "model": 833,
         "attribute": 357,
-        "ammunition": 44,
-        "generic": 39,
+        "ammunition": 43,
+        "generic": 40,
         "weapon": 14
       },
       "unresolved": [
@@ -133,7 +133,7 @@
           "source": "addressables"
         }
       ],
-      "dataSha256": "718471152aebdf128cfd60435933b477e1a82a27758ba321cf7490dd80aac466",
+      "dataSha256": "8ff01d4a777f179eea465207ef7d8b103ec69b4f04dc4b6f78593e20c16d7291",
       "assetsSha256": "0de76fac5fbd9ddc370a8ec57c0bee5acb452fc3707667763295c8866d96862c"
     },
     {
@@ -148,12 +148,12 @@
         "asset": 2306,
         "model": 835,
         "attribute": 357,
-        "ammunition": 44,
-        "generic": 39,
+        "ammunition": 43,
+        "generic": 40,
         "weapon": 14
       },
       "unresolved": [],
-      "dataSha256": "c8052cfff2fda0d00becd3d7cc40e75c1efd609a2c8c5cbcb6169e5e947be91f",
+      "dataSha256": "4739af379c8e2ec22f35332934de8879f5c3cbe633de31bbbf20a1067cd44418",
       "assetsSha256": "51e73184e59d5783508efab2ed551a6e1188bce5cec93a324c6a944d8c983e7e"
     },
     {
@@ -168,12 +168,12 @@
         "asset": 2306,
         "model": 835,
         "attribute": 357,
-        "ammunition": 44,
-        "generic": 39,
+        "ammunition": 43,
+        "generic": 40,
         "weapon": 14
       },
       "unresolved": [],
-      "dataSha256": "dba7f3b958b823fc1e4b7711153d339c6e9383d5e2016ca55939739077d3e009",
+      "dataSha256": "e9e1cfe7e875b850706250c99217ab0e83ea170dba18fad25f2b0cfab1e629c4",
       "assetsSha256": "1b04e6b0ece860d0a80390c659ecb8ec116e9cbb94b99a3781c8e8b267d43048"
     },
     {
@@ -188,12 +188,12 @@
         "asset": 2306,
         "model": 835,
         "attribute": 357,
-        "ammunition": 44,
-        "generic": 39,
+        "ammunition": 43,
+        "generic": 40,
         "weapon": 14
       },
       "unresolved": [],
-      "dataSha256": "987dcdb1d2394fb8821b33e3b23c6e63c6256172dd9b4d743934f09e5bb7e182",
+      "dataSha256": "3de28e3c3cd1bec2c6bae588f8717e784fe2370d12db9bc02bfae2925037d7f5",
       "assetsSha256": "a1deda0f04320734a1dfae752023560f015b817fa9dc9e0e25e9c5ce8ad55f4b"
     },
     {
@@ -208,12 +208,12 @@
         "asset": 2627,
         "model": 908,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "87d489dc3552bc0e1bd6256810660f8be813258a1f0b1b546737a6542c648164",
+      "dataSha256": "229eb41c37ae7f41490834deb226701649a46e108a007840adc43a2870bd776a",
       "assetsSha256": "c6b337d8b7cc9855106713219dc469402fab6367bd32fa862c176d9565aa7e96"
     },
     {
@@ -228,12 +228,12 @@
         "asset": 2627,
         "model": 908,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "4b50271c4563f972f2a12c135f048e66bf05269fd96f3128bab49b8d02b94c5c",
+      "dataSha256": "ef65b276d541f6d4537989d80590ce3e160d5a15db68b3ecadd81e100079db7d",
       "assetsSha256": "899d1d20964fcb2217e9ad6562a8b9b36841c1018ca979665e85d54530d57fa3"
     },
     {
@@ -248,12 +248,12 @@
         "asset": 2627,
         "model": 908,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "1566ba1230e2db0f45bc44cbd1ad84d58fbed80f656b8ff66a153efed7f9178d",
+      "dataSha256": "47a820003d056878819e77870b66e140870d8a72d078601f6380df11a270ba78",
       "assetsSha256": "a11b23483dceefd58f065e2ecf12bd1f4c7f2360beb3df66679620052d7520aa"
     },
     {
@@ -268,12 +268,12 @@
         "asset": 2627,
         "model": 908,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "699a45c141ccd16ace83141364e31464b081283597a6a52e21508c612930843c",
+      "dataSha256": "ea564b085b8ca7f3ee7cb63aba76a749b9dbc05f104e7a2ced33b126cb4ccfcf",
       "assetsSha256": "6197f47077d3792667caf45a37248f2c9e0032a63b0a2e388af961c0fe0238d7"
     },
     {
@@ -288,12 +288,12 @@
         "asset": 2636,
         "model": 920,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "33530ef65622e5e9034104c3b54ca4d333a0dee2d268b3c9e2be7ec0980795f4",
+      "dataSha256": "909af58213240752aba7d0673d58b3701cfaa9ecdd6a05da895a825d6a832acc",
       "assetsSha256": "b991b7991920bef47ba360937c1f32b3c31a09a498a588bf56ec723c208d1e5f"
     },
     {
@@ -308,12 +308,12 @@
         "asset": 2643,
         "model": 924,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "af7b55cd00ab015ea254592139d1098a4a5830b5005e95c068e6799959d61a97",
+      "dataSha256": "4734a37874f405be5122aa5d17e517c32f7d1cf42152e81ec31cd171d570d563",
       "assetsSha256": "6ab5bb238a4b94149faa361d7e93b50b9bd5b305683a7b9a7555201f9779d2cd"
     },
     {
@@ -328,12 +328,12 @@
         "asset": 2643,
         "model": 924,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "3c59a5bd1d3f7c70b549a6851c11d41bc0933398ef1e465e316e79fc50129563",
+      "dataSha256": "9b2524460a2dcbfb92f02820e8bf7828fb1739e53c849683f456e08f41add858",
       "assetsSha256": "2f992c59d3ba2ba8a15b932841d1aadd7e9f9574a6f9e2ba18ba090af5648741"
     },
     {
@@ -348,12 +348,12 @@
         "asset": 2645,
         "model": 928,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "3de3f3faeec1603bde1084b59cd07fb820a26e04494614b07894cf205fcb6f2c",
+      "dataSha256": "ba28f438fc64fb2fcaa843aae199f4cd6cf4e351af3db94713da5ae8057c007d",
       "assetsSha256": "bae8d45cdd666dddd2f290fe25d7f2f49b14aea2df5ee34fcd2e011d8ab6e06d"
     },
     {
@@ -368,12 +368,12 @@
         "asset": 2645,
         "model": 928,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "0fe98fec8283387dada284c47804f6940b9489ef890010a9fcfd380f23b6c74b",
+      "dataSha256": "690869313d37d18ecae4d48e391cfa93a5e7db85a61db57a7f0a3c456abfcbf3",
       "assetsSha256": "1dcda1b4402c04ad0d26df0268addc591a538ce268a01b36b90f3c19350cb9fd"
     },
     {
@@ -388,12 +388,12 @@
         "asset": 2649,
         "model": 936,
         "attribute": 396,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "31dded11d96aa31feb0e8cb8babec06feae4d2d5acc5c65c23d28f800651d067",
+      "dataSha256": "9df111624f06b344190a3fe99555aaea042ab9b2a9d889ecee1a21fa440343ed",
       "assetsSha256": "b913ec62aba5611e4efed8deb55cee2f3d5d3f6ed32aaf6e4a4355ae82da12bc"
     },
     {
@@ -408,12 +408,12 @@
         "asset": 2647,
         "model": 930,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "1695ff675bf78d81c23134dc829bf56f7dfa5e09de2a803f8e6a8e019cf84c6d",
+      "dataSha256": "1792cb064b94b0435082694c8ee703d4a954166567af1eb45313af356afe37d3",
       "assetsSha256": "d0eef2d2ec8de64a510f6e412ea42ba6a22ccbd8f66a40ffafeef9fc98411664"
     },
     {
@@ -428,12 +428,12 @@
         "asset": 2648,
         "model": 930,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "47d107971cf9b6c6a0dfb6f0268ece5c78e56476a5b0952082b24c3b05121c27",
+      "dataSha256": "8f267c5c3798f6a1e32bc3edcccb6018195ed72ce9108740b4b973938bf95fb7",
       "assetsSha256": "07f867ce98968c9fbec93577b5d0cf0ddeb9120f440ae7060738795d6dfd8b50"
     },
     {
@@ -448,12 +448,12 @@
         "asset": 2648,
         "model": 930,
         "attribute": 392,
-        "ammunition": 52,
+        "ammunition": 51,
         "weapon": 22,
-        "generic": 61
+        "generic": 62
       },
       "unresolved": [],
-      "dataSha256": "1d4c53a13e7d6ac1c5b817f61a3fdd85cfc613ecd876c16cc8064efe9b852eab",
+      "dataSha256": "045653460652d153473af1962561f1e89fdfe29ad01480480c60bd509217d235",
       "assetsSha256": "9035f1eafc72fd414ea6f595034713ff57542e1bf4f2c305f23ea397b379991e"
     }
   ],
@@ -4281,7 +4281,7 @@
         ["options",1560,"UiAmmoTypeIcon","generic"],
         ["options",1561,"AmmoRu130MmHeIcon","ammunition"],
         ["options",1562,"AmmoRu130MmAaIcon","ammunition"],
-        ["options",1563,"AmmoRuArtillery152MmIcon","ammunition"],
+        ["options",1563,"UiAmmoTypeIcon","generic"],
         ["options",1565,"UiAmmoTypeIcon","generic"],
         ["options",1567,"UiAmmoTypeIcon","generic"],
         ["options",1568,"WeaponHydraX7PylonIcon","model"],
@@ -5697,7 +5697,24 @@
         ["options",2216,"UiModificationIcon","generic"],
         ["options",2217,"WeaponIrisTSlmX4Icon","model"],
         ["options",2218,"WeaponIrisTSlmX8Icon","model"]
-      ]
+      ],
+      "optionReplacements": {
+        "2138": 513,
+        "2140": 506,
+        "2141": 514,
+        "2142": 515,
+        "2143": 507,
+        "2144": 516,
+        "2145": 517,
+        "2146": 518,
+        "2162": 525,
+        "2163": 526,
+        "2164": 527,
+        "2165": 528,
+        "2166": 529,
+        "2167": 530,
+        "2216": 544
+      }
     },
     {
       "versions": [
@@ -6225,7 +6242,28 @@
         ["options",3338,"WeaponAgm65MissileIcon","asset"],
         ["options",3339,"WeaponAgm65MissileIcon","asset"],
         ["options",3340,"WeaponAgm65MissileIcon","asset"]
-      ]
+      ],
+      "optionReplacements": {
+        "1492": 136,
+        "1493": 344,
+        "1510": 131,
+        "1511": 354,
+        "3025": 129,
+        "3026": 610,
+        "3029": 612,
+        "3030": 613,
+        "3037": 616,
+        "3038": 622,
+        "3039": 623,
+        "3052": 624,
+        "3053": 625,
+        "3054": 135,
+        "3055": 626,
+        "3062": 604,
+        "3063": 629,
+        "3113": 636,
+        "3114": 637
+      }
     },
     {
       "versions": [

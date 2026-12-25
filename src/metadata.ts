@@ -1,6 +1,7 @@
 import type { IconCategory, IconName } from './catalog/index.js';
 import { iconMetadata } from './catalog/descriptions.js';
 import { sourceVersion, getIconVersions, type VersionSource, type VersionOptions } from './game.js';
+import { validateVersionOptions } from './resolve.js';
 
 export { iconMetadata };
 
@@ -73,7 +74,9 @@ function buildIndex() {
 let index: ReturnType<typeof buildIndex> | undefined;
 
 export function searchIcons(query = '', filters: IconFilters = {}): IconMetadata[] {
-  const version = filters.gameVersion === 'all' ? undefined : sourceVersion(filters.gameVersion, filters);
+  let version;
+  if (filters.gameVersion === 'all') validateVersionOptions(filters);
+  else version = sourceVersion(filters.gameVersion, filters);
   const { entries, assets } = index ??= buildIndex();
   query = query.trim();
   const label = query.toLowerCase();

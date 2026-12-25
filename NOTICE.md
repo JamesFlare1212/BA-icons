@@ -22,7 +22,7 @@ Broken Arrow 1.5.0.2 (Steam build 27569374). Under
 Game version metadata and icon bindings are derived from the
 [BA-Units archive](https://github.com/JamesFlare1212/BA-Units) and its
 per-build asset catalogs. Version parsing and fallback rules were adapted
-from BA-Units 1.3.0 under the upstream MIT license below.
+from BA-Units 1.3.0 and 1.4.1 under the upstream MIT license below.
 The source catalog digests and Steam build and manifest IDs are
 recorded in `metadata/versions.json`. Per-version source image digests in
 `metadata/history.json` identify the references for historical drawings.

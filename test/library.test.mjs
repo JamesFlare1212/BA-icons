@@ -173,6 +173,89 @@ test('unit replacement options select the actual weapon model sharing the pictur
     const ref = games.getVersionIcon('options', id, build);
     assert.deepEqual(ref, { name, key: iconMetadata[name].key, match: 'model' });
     assert.equal(iconsFor(build).get('options', id).name, name);
+    assert.equal(iconsFor(build).option(id).name, name);
+  }
+});
+
+test('option display uses only that option’s override or replacement in the selected build', () => {
+  for (const api of [{ iconsFor }, require('@ba/unit-icons/match')]) {
+    const game = api.iconsFor('1.4.0', { strategy: 'previous' });
+    const row = { id: 3114, slotId: 1, replaceUnitId: 637, icon: { name: 'UiModificationIcon' } };
+    assert.deepEqual(game.match(row), game.get('options', row));
+    assert.equal(game.match(row).name, 'UiModificationIcon');
+    assert.equal(game.get('units', row.replaceUnitId).name, 'Dlc3MalvaIcon');
+    assert.deepEqual(game.option(row), game.get('unitOverrides', row));
+    for (const [id, name] of [
+      [3114, 'Dlc3GiatsintKIcon'], [3038, 'Dlc3SpecnazVympelRpoIcon'],
+      [1492, 'Dlc3SpecnazVympelIcon'], [1510, 'Dlc3SpecnazAlphaIcon'],
+      [3005, 'UiModificationIcon'], [1567, 'UiAmmoTypeIcon'], [1563, 'UiAmmoTypeIcon'],
+      [15, 'WeaponMk44Bushmaster2Icon'], [531, 'WeaponS400X16Icon'], [3133, 'AmmoSmerchIcon'],
+    ]) {
+      const selection = game.option(id);
+      assert.deepEqual(selection, { name, gameVersion: '1.3.0.1' });
+      assert.deepEqual(game.option({ id }), selection);
+      for (const variant of iconVariants) assert.equal(getIconData(selection, variant).name, name);
+    }
+    assert.equal(game.option({ id: 38, picture: 'EMPTY', replaceUnitId: 637 }), undefined);
+    assert.equal(game.option(undefined), undefined);
+    assert.equal(game.option(3444), undefined);
+    assert.equal(api.iconsFor(27097349).option(3444).name, 'WeaponTowM41AeroIcon');
+    assert.equal(api.iconsFor('1.08').option(1510).name, 'WeaponInfShak12Icon');
+    assert.equal(api.iconsFor('1.08').option({ id: 520, replaceUnitId: 221 }).name, 'UiModificationIcon');
+    assert.equal(api.iconsFor('1.1.0.2').option(520).name, 'RuZsu234IglaIcon');
+  }
+  assert.equal(games.getOptionIcon(1510), games.getVersionIcon('units', 131));
+  assert.equal(games.getVersionIcon('options', 1510).name, 'UiModificationIcon');
+  assert.equal(games.getVersionIcon('unitOverrides', 1510), undefined);
+});
+
+test('sameSeriesOnly filters fallback candidates and validates options across lookups', () => {
+  const limited = { sameSeriesOnly: true };
+  const previous = { ...limited, strategy: 'previous' };
+  for (const { resolveVersion } of [games, require('@ba/unit-icons/versions')]) {
+    assert.equal(resolveVersion('1.4.0', { sameSeriesOnly: false }).version, '1.5.0');
+    assert.equal(resolveVersion('1.1.0', limited).version, '1.1.0.2');
+    assert.equal(resolveVersion('1.0.12', previous).version, '1.0.8.rc2');
+    assert.equal(resolveVersion('1.2', limited).version, '1.2.2.1');
+    assert.equal(resolveVersion('1.2.2.1.2.PTEVLD2', limited).buildId, 27097349);
+    assert.throws(() => resolveVersion('1.2.2.1.2.PTEVLD2', previous), RangeError);
+    assert.throws(() => resolveVersion('1.1.0.2.PTEStage3_12', limited), RangeError);
+    assert.throws(() => resolveVersion('1.1.0', { ...limited, strategy: 'exact' }), RangeError);
+    for (const exact of ['latest', '1.08', 27097349]) {
+      assert.equal(resolveVersion(exact, { ...limited, strategy: 'exact' }), resolveVersion(exact));
+      for (const value of ['false', 1, null]) assert.throws(() => resolveVersion(exact, { sameSeriesOnly: value }), TypeError);
+    }
+  }
+  for (const lookup of [
+    games.resolveVersion, iconsFor,
+    (source, options) => matchIcon('UiFuelIcon', source, options),
+    (source, options) => searchIcons('', { gameVersion: source, ...options }),
+    (source, options) => games.getVersionIcon('units', 453, source, options),
+    (source, options) => games.getOptionIcon(520, source, options),
+    (source, options) => getIconRevision('UsBookerIcon', source, options),
+  ]) {
+    assert.throws(() => lookup('1.4.0', limited), RangeError);
+    assert.throws(() => lookup('1.1.0', previous), RangeError);
+    assert.throws(() => lookup(games.resolveVersion(), { sameSeriesOnly: 'true' }), TypeError);
+  }
+  assert.throws(() => searchIcons('', { gameVersion: 'all', sameSeriesOnly: null }), TypeError);
+});
+
+test('a bound catalog or loadout cannot drift to its requested version or another Steam build', () => {
+  const catalog = games.resolveVersion('1.1.0', { strategy: 'previous' });
+  const loadout = { ...catalog, effectiveUnit: { id: 453 }, options: [] };
+  const limited = { sameSeriesOnly: true };
+  assert.equal(games.resolveVersion(catalog, limited).version, catalog.version);
+  assert.equal(iconsFor(loadout, limited).option(520).name, 'UiModificationIcon');
+  assert.deepEqual(matchIcon(loadout, undefined, limited), { name: 'UsBookerIcon', gameVersion: '1.0.8.rc2' });
+  assert.deepEqual(searchIcons('Booker', { gameVersion: catalog, ...limited }), iconsFor('1.08').search('Booker'));
+  for (const broken of [{ ...loadout, buildId: 27097349 }, { ...loadout, version: '1.1.0' }]) {
+    assert.throws(() => games.resolveVersion(broken), RangeError);
+    assert.throws(() => iconsFor(broken), RangeError);
+    assert.throws(() => matchIcon(broken), RangeError);
+    assert.throws(() => iconsFor(catalog).match(broken), RangeError);
+    assert.throws(() => games.getLoadoutIcon(broken), RangeError);
+    assert.throws(() => searchIcons('', { gameVersion: broken }), RangeError);
   }
 });
 
