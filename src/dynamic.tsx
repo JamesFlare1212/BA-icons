@@ -2,6 +2,7 @@
 
 import { forwardRef, lazy, Suspense, type LazyExoticComponent, type ReactNode } from 'react';
 import { iconFrame, type IconComponent, type IconProps } from './createIcon.js';
+import { sourceVersion } from './resolve.js';
 import type { IconName } from './catalog/index.js';
 import { batches, batchFor, squareBatches } from './catalog/loaders.js';
 
@@ -40,7 +41,7 @@ function lazyGlyph(name: IconName) {
 }
 
 export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
-  { name, fallback, canvas, size, variant, ...props },
+  { name, fallback, canvas, size, variant, gameVersion, ...props },
   ref,
 ) {
   const valid = isIconName(name);
@@ -58,10 +59,11 @@ export const Icon = forwardRef<SVGSVGElement, DynamicIconProps>(function Icon(
       fallback
     );
   if (!valid) return <>{slot}</>;
+  const version = gameVersion === undefined ? undefined : sourceVersion(gameVersion);
   const Glyph = ready.get(name) ?? lazyGlyph(name);
   return (
     <Suspense fallback={slot}>
-      <Glyph ref={ref} canvas={canvas} size={size} variant={variant} {...props} />
+      <Glyph ref={ref} canvas={canvas} size={size} variant={variant} gameVersion={version} {...props} />
     </Suspense>
   );
 });

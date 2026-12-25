@@ -19,6 +19,17 @@ Broken Arrow 1.5.0.2 (Steam build 27569374). Under
 `Icons` for the EST and USMC officers. The revision and source hashes in
 `icons.json` describe the original BA-ReCard snapshot.
 
+Game version metadata and icon bindings are derived from the
+[BA-Units archive](https://github.com/JamesFlare1212/BA-Units) and its
+per-build asset catalogs. Version parsing and fallback rules were adapted
+from BA-Units 1.3.0 under the upstream MIT license below.
+The source catalog digests and Steam build and manifest IDs are
+recorded in `metadata/versions.json`. Per-version source image digests in
+`metadata/history.json` identify the references for historical drawings.
+Historical drawings use the archived references. Where only edge rendering changed, the historical variants refine the existing vector masters. The review tool reads local BA-Units assets. The three drawings for
+`WeaponTowM41AeroIcon` reference the default and outline TOW_M41_AERO
+textures from the public test build 27097349. No client images are bundled.
+
 AI agents draw the Outline and Compact variants individually and review
 each pair against the source at high magnification and at display sizes.
 References include the line art and silhouettes in Broken Arrow 1.5.0.2,
@@ -33,7 +44,7 @@ drawings. Each entry has its own component name and model metadata.
 
 Broken Arrow, its maps, unit names, designs, images and other game
 materials belong to their respective rights holders. The following
-license applies to the upstream BA-ReCard project and
+license applies to the upstream BA-ReCard and BA-Units projects and
 does not relicense the game materials.
 
 ## Upstream MIT License

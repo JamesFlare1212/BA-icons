@@ -10,6 +10,9 @@ import * as icons from '@ba/unit-icons';
 import { iconNames } from '@ba/unit-icons/catalog';
 import { Icon, isIconName, preloadIcon } from '@ba/unit-icons/dynamic';
 import { iconMetadata, searchIcons } from '@ba/unit-icons/metadata';
+import * as games from '@ba/unit-icons/versions';
+import { getIconRevision } from '@ba/unit-icons/history';
+import { iconsFor, matchIcon } from '@ba/unit-icons/match';
 import { getIconData, iconData, iconVariants, toSvg } from '@ba/unit-icons/data';
 
 const require = createRequire(import.meta.url);
@@ -123,6 +126,290 @@ test('search preserves source keys and disambiguates mixed alphabets, roles and 
   assert.deepEqual(require('@ba/unit-icons/metadata').searchIcons('Javelin'), searchIcons('Javelin'));
 });
 
+test('game versions isolate reassigned IDs, missing assets, PTE options and shared models', () => {
+  for (const { getVersionIcon, resolveVersion, isIconInVersion, getIconVersions } of [
+    games, require('@ba/unit-icons/versions'),
+  ]) {
+    assert.equal(resolveVersion().version, games.latestVersion);
+    assert.equal(resolveVersion().channel, 'public');
+    assert.equal(resolveVersion('1.08').version, '1.0.8.rc2');
+    assert.equal(resolveVersion('27097349').channel, 'openbeta');
+    for (const key of ['constructor', '__proto__', 0, null, ['1.08']])
+      assert.throws(() => resolveVersion(key), RangeError);
+    assert.equal(getVersionIcon('units', 718, '1.3.0.1').name, 'Dlc2EstsofIcon');
+    assert.equal(getVersionIcon('units', 718, 27569374).name, 'UsOfficerEstIcon');
+    assert.equal(getVersionIcon('units', 718, '1.0.7'), undefined);
+    assert.equal(getVersionIcon('weapons', 290, '1.1.1'), undefined);
+    assert.equal(resolveVersion('1.1.1').unresolved[0].value, 'FLOKS');
+    assert.equal(getVersionIcon('weapons', 290, '1.1.1.1').name, 'Weapon2A80VenaIcon');
+    assert.equal(getVersionIcon('options', 15, '1.5.0.2').name, 'WeaponMk44Bushmaster2Icon');
+    assert.equal(getVersionIcon('options', 1606, '1.5.0.2').name, 'AmmoGrad122ClusterIcon');
+    assert.equal(getVersionIcon('options', 107, 27097349).name, 'UiLoadCapacityIcon');
+    assert.equal(getVersionIcon('options', 107, '1.3.0.1').name, 'UiArmorIcon');
+    assert.equal(getVersionIcon('unitOverrides', 15, '1.5.0.2').name, 'UsIcvDragonIcon');
+    assert.equal(getVersionIcon('unitOverrides', 15, '1.0.8'), undefined);
+    assert.deepEqual(getVersionIcon('ammunition', 147, '1.5.0.2'), {
+      name: 'AmmoAgm65HIcon', key: iconMetadata.AmmoHellfire2Icon.key, match: 'model',
+    });
+    assert.equal(getVersionIcon('options', 3444, 27097349).name, 'WeaponTowM41AeroIcon');
+    assert.deepEqual(getIconVersions('WeaponTowM41AeroIcon'), ['1.2.2.1.3.PTEVLD3']);
+    assert.equal(isIconInVersion('WeaponTowM41AeroIcon', 27569374), false);
+    assert.equal(getVersionIcon('options', 3444, 27569374), undefined);
+    assert.equal(isIconInVersion('__proto__'), false);
+  }
+  assert.throws(() => searchIcons('', { gameVersion: 'missing' }), RangeError);
+  assert.equal(searchIcons('Aero', { gameVersion: 27097349, since: '3.2.0' })[0].name, 'WeaponTowM41AeroIcon');
+  assert.deepEqual(searchIcons('', { gameVersion: 27569374, since: '3.2.0' }), []);
+});
+
+test('unit replacement options select the actual weapon model sharing the picture', () => {
+  for (const [build, id, name] of [
+    ['1.5.0.2', 1518, 'WeaponInfMroZIcon'],
+    ['1.5.0.2', 1955, 'WeaponInfMetisMIcon'],
+    ['1.5.0.2', 1956, 'WeaponInfMetisM1Icon'],
+    ['1.5.0.2', 1856, 'WeaponInfJavelinLwcluIcon'],
+    ['1.0.8.rc2', 1846, 'WeaponInfM72A10LawIcon'],
+  ]) {
+    const ref = games.getVersionIcon('options', id, build);
+    assert.deepEqual(ref, { name, key: iconMetadata[name].key, match: 'model' });
+    assert.equal(iconsFor(build).get('options', id).name, name);
+  }
+});
+
+test('BA-Units fallback defaults to nearest for lookups and search', () => {
+  const nearest = { strategy: 'nearest' };
+  const previous = { strategy: 'previous' };
+  for (const { resolveVersion, getVersionIcon, isIconInVersion } of [games, require('@ba/unit-icons/versions')]) {
+    const exact = resolveVersion('1.08', nearest);
+    assert.equal(exact.requestedVersion, '1.0.8.rc2');
+    assert.equal(exact.fallback, false);
+    assert.equal(exact.direction, 'exact');
+    for (const [selector, options, version, sameSeries, direction] of [
+      ['1.0.12', nearest, '1.0.8.rc2', true, 'older'],
+      ['1.1.0', nearest, '1.1.0.2', true, 'newer'],
+      ['1.1.0', previous, '1.0.8.rc2', false, 'older'],
+      ['1.2', nearest, '1.2.2.1', true, 'older'],
+      ['1.4.0', nearest, '1.5.0', false, 'newer'],
+      ['1.4.0', { crossSeriesTieBreak: 'older' }, '1.3.0.1', false, 'older'],
+      ['1.4.0', previous, '1.3.0.1', false, 'older'],
+      ['1.2.2.1.2.PTEVLD2', nearest, '1.2.2.1.3.PTEVLD3', true, 'newer'],
+    ]) {
+      const match = resolveVersion(selector, options);
+      if (options.strategy === 'nearest') assert.deepEqual(resolveVersion(selector), match);
+      assert.equal(match.version, version);
+      assert.equal(match.requestedVersion, selector);
+      assert.equal(match.fallback, true);
+      assert.equal(match.sameSeries, sameSeries);
+      assert.equal(match.direction, direction);
+      assert.equal(getVersionIcon('options', 107, selector, options), getVersionIcon('options', 107, match));
+      assert.equal(isIconInVersion('WeaponTowM41AeroIcon', selector, options), match.channel === 'openbeta');
+    }
+    assert.equal(getVersionIcon('ammunition', 456, '1.1.0', previous).name, 'AmmoHellfireLIcon');
+    assert.equal(getVersionIcon('ammunition', 456, '1.1.0').name, 'AmmoJagmIcon');
+    assert.ok(isIconInVersion('WeaponTowM41AeroIcon', '1.2.2.1.2.PTEVLD2'));
+    assert.equal(getVersionIcon('weapons', 290, '1.1.1', nearest), undefined);
+    assert.throws(() => resolveVersion('1.0.6.p', previous), RangeError);
+    assert.throws(() => resolveVersion('1.1.0', { strategy: 'exact' }), RangeError);
+    assert.throws(() => resolveVersion('1.08', { strategy: 'typo' }), RangeError);
+    assert.throws(() => resolveVersion('1.08', { crossSeriesTieBreak: 'typo' }), RangeError);
+    assert.throws(() => resolveVersion('1.2.2.1.2.PTEVLD2', previous), RangeError);
+    for (const selector of [99999999, '27569375', '1.2.notes', '1.2.9007199254740992'])
+      assert.throws(() => resolveVersion(selector, nearest), RangeError);
+    assert.throws(() => getVersionIcon('units', 1, { version: '1.5.0.2', buildId: 27097349 }), RangeError);
+    assert.throws(() => getVersionIcon('units', 1, { version: '1.4.0' }, nearest), RangeError);
+  }
+  const loadout = { version: '1.0.8.rc2', requestedVersion: '1.1.0', fallback: true };
+  assert.equal(games.getVersionIcon('ammunition', 456, loadout).name, 'AmmoHellfireLIcon');
+  assert.deepEqual(searchIcons('', { gameVersion: '1.1.0' }), searchIcons('', { gameVersion: '1.1.0.2' }));
+  assert.deepEqual(searchIcons('', { gameVersion: loadout }), searchIcons('', { gameVersion: '1.1.0', ...previous }));
+});
+
+test('Booker and Delta preserve the original artwork change independently of loadout overrides', () => {
+  for (const [id, option, oldVersion, newVersion, name, next] of [
+    [453, 1949, '1.0.8.rc2', '1.1.0.2', 'UsBookerIcon', 'UsBooker50MmIcon'],
+    [150, 1850, '1.1.0.4', '1.1.1', 'UsDeltaForceIcon', 'UsDeltaForceLrIcon'],
+  ]) {
+    const old = getIconRevision(name, oldVersion);
+    const current = getIconRevision(name, newVersion);
+    assert.notEqual(old.solid, current.solid);
+    assert.notEqual(old.outline, current.outline);
+    assert.deepEqual(old, require('@ba/unit-icons/history').getIconRevision(name, oldVersion));
+    assert.equal(getIconRevision(next, oldVersion), undefined);
+    const loadout = (version, thumbnailOverride) => ({
+      version, effectiveUnit: { id: id === 150 ? 411 : id }, options: [{ id: option, thumbnailOverride }],
+    });
+    assert.equal(games.getLoadoutIcon(loadout(oldVersion, null)).name, name);
+    assert.equal(games.getLoadoutIcon(loadout(newVersion, iconMetadata[next].key)).name, next);
+    assert.equal(games.getVersionIcon('units', id, newVersion).name, name);
+    for (const variant of iconVariants) {
+      const item = getIconData(name, variant, oldVersion);
+      assert.notDeepEqual(item.paths, getIconData(name, variant, newVersion).paths);
+      assert.deepEqual(item, getIconData(matchIcon(name, oldVersion), variant));
+      const markup = renderToStaticMarkup(h(icons[name], { variant, gameVersion: oldVersion }));
+      assert.ok(markup.includes(`viewBox="${item.viewBox}"`));
+      assert.ok(!markup.includes('gameVersion'));
+      assert.deepEqual(markup.match(/<path [^/>]+/g), toSvg(item).match(/<path [^/>]+/g));
+    }
+  }
+  assert.equal(getIconRevision('WeaponInfAk74Icon').sourceName, 'WeaponInfAk74MIcon');
+  const before = getIconRevision('RuT90MIcon', '1.1.0.4');
+  const after = getIconRevision('RuT90MIcon', '1.1.1');
+  assert.equal(before.solid, after.solid);
+  assert.notEqual(before.outline, after.outline);
+  assert.deepEqual(before.overrides, ['outline']);
+  assert.deepEqual(after.overrides, []);
+});
+
+test('known asset keys never fall through to a similar model in another build', () => {
+  for (const api of [{ iconsFor, matchIcon }, require('@ba/unit-icons/match')]) {
+    const old = api.iconsFor('1.08');
+    for (const key of ['ammo/AMMO_TOR', 'weapons/S_24', 'icons/Napalm_Icon', 'icons/Anti_Radar_Icon', 'icons/Optics Icon']) {
+      assert.equal(old.match(key), undefined, key);
+      assert.deepEqual(old.search(key), [], key);
+      assert.equal(api.matchIcon(key, '1.0.8.rc2'), undefined, key);
+      assert.equal(api.matchIcon(key).name, manifest.names[key]);
+      assert.ok(api.iconsFor().search(key).every(item => item.key === key));
+    }
+    assert.equal(old.match('ammo/AMMO_TOR_M3').name, 'AmmoTorM3Icon');
+    assert.equal(old.match('TOR M3').name, 'AmmoTorM3Icon');
+    assert.equal(api.matchIcon('ammo/AMMO_BUK_M2').name, 'AmmoBukM2Icon');
+  }
+});
+
+test('literal labels outrank role names and similar spellings', () => {
+  for (const [label, name] of [
+    ['Mobility', 'UiMobilityIcon'],
+    ['Patriot PAC-2', 'UsPatriotPac2Icon'],
+    ['PATRIOT PAC2', 'AmmoPatriotPac2Icon'],
+    ['AK 74M', 'WeaponInfAk74MAltIcon'],
+    ['AK-74M', 'WeaponInfAk74MIcon'],
+    ['苏-35 S', 'RuSu35S4Df2B3Icon'],
+  ]) {
+    assert.equal(matchIcon(label)?.name, name);
+    assert.equal(searchIcons(label.toLowerCase())[0].name, name);
+  }
+});
+
+test('shared version and binding records cannot corrupt later lookups', () => {
+  const versions = games.getIconVersions('UsBookerIcon');
+  assert.throws(() => versions.reverse(), TypeError);
+  assert.equal(games.getIconVersions('UsDeltaForceIcon').at(-1), games.latestVersion);
+  assert.throws(() => { games.resolveVersion().version = '1.0.7.p'; }, TypeError);
+  assert.throws(() => { games.getVersionIcon('units', 453).name = 'UsDeltaForceIcon'; }, TypeError);
+});
+
+test('renderers validate version selectors and snapshots even without historical drawings', () => {
+  for (const name of ['UiFuelIcon', 'UsBookerIcon']) {
+    for (const gameVersion of ['invalid', { version: games.latestVersion, buildId: 27097349 }]) {
+      for (const api of [{ getIconData }, require('@ba/unit-icons/data')]) {
+        assert.throws(() => api.getIconData(name, 'outline', gameVersion), RangeError);
+        assert.throws(() => api.getIconData({ name, gameVersion }), RangeError);
+      }
+      for (const api of [icons, common]) {
+        assert.throws(() => renderToStaticMarkup(h(api[name], { gameVersion })), RangeError);
+        assert.throws(() => renderToStaticMarkup(h(api.Icon, { name, gameVersion })), RangeError);
+      }
+    }
+  }
+});
+
+test('matches keep the selected version across BA-Units records, text and rendering', async () => {
+  const current = games.latestVersion;
+  const early = { name: 'UsBookerIcon', gameVersion: '1.0.8.rc2' };
+  assert.equal(games.resolveVersion('latest'), games.resolveVersion());
+  assert.equal(searchIcons('').length, games.resolveVersion().iconCount);
+  assert.equal(searchIcons('', { gameVersion: 'all' }).length, names.length);
+  for (const api of [{ iconsFor, matchIcon }, require('@ba/unit-icons/match')]) {
+    const game = api.iconsFor('1.1.0', { strategy: 'previous' });
+    assert.deepEqual(game.get('units', 453), early);
+    assert.deepEqual(game.match(early), early);
+    assert.deepEqual(api.matchIcon(early), early);
+    assert.deepEqual(api.matchIcon(early, '1.08'), early);
+    assert.deepEqual(api.matchIcon({ ...early, gameVersion: '1.08' }), early);
+    assert.throws(() => api.matchIcon(early, null), RangeError);
+    assert.throws(() => api.iconsFor().match(early), RangeError);
+    assert.throws(() => api.matchIcon(early, 'latest'), RangeError);
+    assert.throws(() => api.matchIcon(early, games.resolveVersion('1.1.0')), RangeError);
+    assert.deepEqual(api.iconsFor().match(early.name), { ...early, gameVersion: current });
+    assert.deepEqual(game.match('US_BOOKER-Label'), early);
+    assert.deepEqual(api.matchIcon('M10 布克'), { ...early, gameVersion: current });
+    assert.deepEqual(api.matchIcon({ kind: 'units', id: 453 }, '1.08'), early);
+    assert.equal(game.match('三角洲').name, 'UsDeltaForceIcon');
+    assert.equal(game.search('M10')[0].name, early.name);
+    assert.equal(game.match('UsBooker50MmIcon'), undefined);
+    assert.equal(game.match(null), undefined);
+    assert.equal(game.match('  '), undefined);
+    assert.equal(api.matchIcon('WeaponTowM41AeroIcon'), undefined);
+    assert.equal(api.matchIcon('WeaponTowM41AeroIcon', 27097349).gameVersion, '1.2.2.1.3.PTEVLD3');
+    assert.throws(() => api.iconsFor('1.1.0', { strategy: 'exact' }), RangeError);
+    const loadout = { version: '1.1.0.2', effectiveUnit: { id: 453 },
+      options: [{ id: 1949, thumbnailOverride: 'US_BOOKER_50MM-Label' }] };
+    assert.deepEqual(api.matchIcon(loadout), { name: 'UsBooker50MmIcon', gameVersion: '1.1.0.2' });
+    assert.throws(() => game.match(loadout), RangeError);
+    const ammo = { id: 147, hudMultiplier: 1, icon: { name: 'AmmoHellfire2Icon' } };
+    assert.equal(api.matchIcon(ammo).name, 'AmmoAgm65HIcon');
+    assert.deepEqual(api.iconsFor().get('ammunition', ammo), api.matchIcon(ammo));
+  }
+  assert.throws(() => getIconData(early, 'solid', 'latest'), RangeError);
+  assert.equal(getIconData(early, 'solid', '1.08'), getIconData(early));
+  await preloadIcon(early.name);
+  assert.equal(renderToStaticMarkup(h(Icon, early)), renderToStaticMarkup(h(icons.UsBookerIcon, { gameVersion: early.gameVersion })));
+});
+
+test('historical JSON, React and both data builds agree for every reviewed revision', () => {
+  const { drawings, copies } = require('@ba/unit-icons/data/history.json');
+  const cjs = require('@ba/unit-icons/data');
+  for (const [name, entries] of Object.entries(drawings)) {
+    for (const { versions, variant, data } of entries) {
+      const gameVersion = versions[0];
+      assert.notDeepEqual(data.paths, getIconData(name, variant).paths, name);
+      for (const version of versions) {
+        assert.deepEqual(getIconData(name, variant, version), data);
+        assert.deepEqual(cjs.getIconData(name, variant, version), data);
+        assert.ok(getIconRevision(name, version).overrides.includes(variant));
+        assert.equal(getIconData(name, 'outline', version).viewBox, getIconData(name, 'compact', version).viewBox,
+          name + ' in ' + version);
+      }
+      const markup = renderToStaticMarkup(h(icons[name], { gameVersion, variant }));
+      assert.deepEqual(markup.match(/<path [^/>]+/g), toSvg(data).match(/<path [^/>]+/g));
+      if (variant === 'outline') assert.ok(markup.includes(`stroke-width="${data.strokeWidth}"`));
+    }
+  }
+  for (const [name, source] of Object.entries(copies)) {
+    for (const { variant, data, versions } of drawings[source] ?? []) {
+      assert.deepEqual(getIconData(name, variant, versions[0]), { ...data, name });
+    }
+  }
+});
+
+test('every game binding resolves to one available component with its own asset key', () => {
+  const { versions, groups } = require('@ba/unit-icons/versions.json');
+  assert.deepEqual(games.versions, versions);
+  const covered = new Set();
+  for (const info of versions) {
+    const { version, buildId, matches, iconCount } = info;
+    assert.equal(games.resolveVersion(buildId), games.resolveVersion(version));
+    const items = searchIcons('', { gameVersion: buildId });
+    assert.equal(items.length, iconCount);
+    const counts = {};
+    const ids = new Set();
+    for (const item of items) covered.add(item.name);
+    for (const group of groups) {
+      if (!group.versions.includes(version)) continue;
+      for (const [kind, id, name, match] of group.bindings) {
+        const key = kind + '/' + id;
+        assert.ok(!ids.has(key), version + '/' + key);
+        ids.add(key);
+        assert.ok(games.isIconInVersion(name, version));
+        assert.deepEqual(games.getVersionIcon(kind, id, version), { name, match, key: iconMetadata[name].key });
+        counts[match] = (counts[match] ?? 0) + 1;
+      }
+    }
+    assert.deepEqual(counts, matches);
+  }
+  assert.deepEqual(covered, new Set(names));
+});
+
 test('a reused HUD image does not make different models aliases or change their factions', () => {
   const ammo = (query, faction) => searchIcons(query, { category: 'ammo', faction }).map(row => row.name);
   assert.deepEqual(ammo('山毛榉', 'ru'), ['AmmoBukM2Icon', 'AmmoBukM3Icon']);
@@ -153,6 +440,23 @@ test('both builds preserve tree shaking and avoid undeclared CSS type dependenci
     const types = await readFile(new URL('createIcon.d.ts', entry), 'utf8');
     assert.doesNotMatch(types, /['"]csstype['"]/);
   }
+});
+
+test('a standalone icon does not load the icon availability or binding indexes', async () => {
+  const visited = new Set();
+  async function inspect(mod) {
+    if (visited.has(mod)) return;
+    visited.add(mod);
+    const code = await readFile(mod.filename, 'utf8');
+    assert.doesNotMatch(code, /UsBookerIcon|WeaponTowM41AeroIcon/, mod.filename);
+    for (const dependency of mod.children) {
+      if (dependency.filename.startsWith(root)) await inspect(dependency);
+    }
+  }
+  const root = require.cache[require.resolve('@ba/unit-icons')].path;
+  const entry = require.resolve('@ba/unit-icons/icons/UiFuelIcon');
+  require(entry);
+  await inspect(require.cache[entry]);
 });
 
 test('lazy placeholders reserve the same square and wide frames as the icons', async () => {
@@ -269,8 +573,8 @@ test('the original unit API uses the same dynamic loader and component factory',
 });
 
 test('both export maps resolve every component, subpath and dynamic batch', async () => {
-  assert.equal(originals.length, 1472);
-  assert.equal(names.length, 1813);
+  assert.equal(originals.length, 1473);
+  assert.equal(names.length, 1814);
   assert.equal(new Set(names).size, names.length);
   for (const name of names) {
     const path = '@ba/unit-icons/icons/' + name;

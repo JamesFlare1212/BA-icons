@@ -1,4 +1,6 @@
 import { iconMetadata, searchIcons } from './metadata.js';
+import { getIconVersions, latestVersion, resolveVersion, versions as gameVersions } from './game.js';
+import { getIconRevision } from './history.js';
 import { iconCanvases, resolveFrame } from './canvas.js';
 import { version } from './version.js';
 import { getIconData, iconVariants, toSvg } from './data.js';
@@ -40,7 +42,9 @@ for (const item of all) {
   if (item.family) familyCounts.set(item.family, (familyCounts.get(item.family) || 0) + 1);
 }
 const familyNames = [...familyCounts.keys()].sort();
-const versions = [...new Set(all.map(i => i.since))].sort().reverse();
+const libraryVersions = [...new Set(all.map(i => i.since))].sort().reverse();
+const releases = [...gameVersions].reverse();
+const inGame = item => !state.gameVersion || getIconVersions(item.name).includes(state.gameVersion);
 const valid = (items, input) => items.includes(input) ? input : '';
 const clamp = (value, min, max) => Math.min(max, Math.max(min, Number(value) || min));
 const colors = ['#ffffff', '#ffb35c', '#89d7ff', '#69e5bd', '#ff8179', '#202935'];
@@ -58,17 +62,38 @@ let state;
 function route() {
   const url = new URL(location.href);
   const q = key => url.searchParams.get(key) || '';
-  const icon = q('icon');
+  const icon = Object.hasOwn(iconMetadata, q('icon')) ? q('icon') : '';
   const family = q('family');
+  let gameVersion = latestVersion;
+  let versionError;
+  if (q('gameVersion') === 'all') gameVersion = undefined;
+  else if (q('gameVersion')) {
+    const options = { strategy: q('strategy') || 'nearest', crossSeriesTieBreak: q('crossSeriesTieBreak') || undefined };
+    try {
+      const match = resolveVersion(q('gameVersion'), options);
+      gameVersion = match.version;
+      if (match.fallback) tell(t(
+        `${match.requestedVersion} 未收录，已使用 ${gameVersion}`,
+        `${match.requestedVersion} is unavailable. Using ${gameVersion}.`
+      ));
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      gameVersion = q('gameVersion');
+      versionError = options;
+    }
+  } else if (icon) {
+    const available = getIconVersions(icon);
+    if (!available.includes(latestVersion)) gameVersion = available.at(-1) ?? latestVersion;
+  }
   return {
     view: valid(['docs', 'stars'], q('view')) || 'library',
     query: q('q').slice(0, 150), category: valid(categories, q('category')),
     faction: valid(Object.keys(teams), q('faction')), role: roles.has(q('role')) ? q('role') : '',
-    family: valid(familyNames, family), since: valid(versions, q('since')),
+    family: valid(familyNames, family), since: valid(libraryVersions, q('since')), gameVersion, versionError,
     shared: q('shared') === '1' ? '1' : '',
     variant: valid(iconVariants, q('variant')) || 'solid',
     sort: valid(['name', 'latest'], q('sort')),
-    icon: Object.hasOwn(iconMetadata, icon) ? icon : '',
+    icon,
     page: Math.trunc(clamp(q('page'), 1, 1000)),
   };
 }
@@ -76,6 +101,7 @@ function route() {
 function href(next) {
   const url = new URL(location.pathname, location.origin);
   for (const [key, value] of Object.entries(next)) {
+    if (key === 'gameVersion' && !value) url.searchParams.set(key, 'all');
     if (!value || key === 'view' && value === 'library' || key === 'page' && value === 1 ||
         key === 'variant' && value === 'solid') continue;
     url.searchParams.set(key === 'query' ? 'q' : key, value);
@@ -84,6 +110,7 @@ function href(next) {
 }
 
 function sync(push = false) {
+  if (state.versionError) return;
   const target = href(state);
   if (target !== location.pathname + location.search)
     history[push ? 'pushState' : 'replaceState'](null, '', target);
@@ -128,7 +155,7 @@ function header() {
     <a class="brand" href="./"><img src="./${version}/mark.svg" alt="">BA Icons</a>
     <a class="version mono" href="${github}/tree/v${version}" target="_blank" rel="noopener">v${version}</a>
     <nav>${[['library',t('图标库','Icons')], ['stars',t('收藏','Favorites')], ['docs',t('文档','Docs')]].map(([key,text]) =>
-      `<a href="${href({ view: key, variant: state.variant })}" ${state.view === key ? 'aria-current="page"' : ''}>${text}${key === 'stars' && favorites.size ? `<small>${favorites.size}</small>` : ''}</a>`).join('')}</nav>
+      `<a href="${href({ view: key, variant: state.variant, gameVersion: state.gameVersion, ...state.versionError })}" ${state.view === key ? 'aria-current="page"' : ''}>${text}${key === 'stars' && favorites.size ? `<small>${favorites.size}</small>` : ''}</a>`).join('')}</nav>
     <div class="utilities">
       <button class="lang" data-action="lang">${t('EN','中文')}</button>
       ${iconButton('theme', dark ? t('浅色模式','Light mode') : t('深色模式','Dark mode'), dark ? 'sun' : 'moon')}
@@ -145,14 +172,17 @@ function select(key, text, options, any = t('不限', 'Any')) {
 }
 
 function filters() {
-  const items = state.view === 'stars' ? all.filter(i => favorites.has(i.name)) : all;
+  const items = all.filter(i => inGame(i) && (state.view !== 'stars' || favorites.has(i.name)));
   const filtered = items.filter(item => !state.category || state.category === item.category);
   const byRole = new Set(filtered.map(item => item.role));
   const byFamily = new Set(filtered.map(item => item.family));
   const types = [...roles].filter(([key]) => byRole.has(key) || key === state.role)
     .map(([key, item]) => [key, t(item.roleZh, item.roleLabel)])
     .sort((a,b)=>a[1].localeCompare(b[1], t('zh-CN', 'en')));
-  return `<div class="filter-title"><h2>${t('分类','Categories')}</h2></div>
+  const choices = releases.map(({ version }) =>
+    [version, version === latestVersion ? version + t(' · 最新正式版',' · Latest') : version]);
+  return `${select('gameVersion', t('游戏版本','Game version'), choices, t('全部版本','All versions'))}
+    <div class="filter-title"><h2>${t('分类','Categories')}</h2></div>
     <div class="categories">
       ${['', ...categories].map(c => `<button data-category="${c}" aria-pressed="${state.category === c}">
         ${mark(c || 'all',17)}<span>${c ? t(...categoryNames[c]) : t('全部图标','All icons')}</span>
@@ -164,7 +194,7 @@ function filters() {
     ${select('faction', t('阵营','Faction'), Object.entries(teams).map(([k,v])=>[k, t(...v)]))}
     ${select('role', t('兵种 / 类型','Role / type'), types)}
     ${select('family', t('型号系列','Family'), familyNames.filter(f=>byFamily.has(f) || f === state.family).map(f=>[f,f]))}
-    ${select('since', t('首次收录','Added in'), versions.map(v=>[v,'v'+v]))}
+    ${select('since', t('图标库首次收录','Added in library'), libraryVersions.map(v=>[v,'v'+v]))}
     <label class="shared-filter"><input type="checkbox" data-shared ${state.shared?'checked':''}>${t('仅看 Solid 同形图标','Shared Solid art only')}</label>`;
 }
 
@@ -185,7 +215,7 @@ function frame(item, width, preset) {
 }
 
 function image(item, width, color = 'currentColor', preset, variant = state.variant) {
-  return toSvg(getIconData(item.name, variant), { width, canvas: preset, color });
+  return toSvg(getIconData(item.name, variant, state.gameVersion), { width, canvas: preset, color });
 }
 
 function variants(item) {
@@ -246,8 +276,9 @@ function pagination() {
 function snippet(item) {
   const tag = item.name;
   if (codeMode === 'svg') return image(item, previewWidth, color, canvas);
-  if (codeMode === 'json') return JSON.stringify(getIconData(item.name, state.variant), null, 2);
+  if (codeMode === 'json') return JSON.stringify(getIconData(item.name, state.variant, state.gameVersion), null, 2);
   const props = [
+    state.gameVersion && `gameVersion="${state.gameVersion}"`,
     state.variant !== 'solid' && `variant="${state.variant}"`,
     canvas && `canvas="${canvas}"`,
     previewWidth !== frame(item, undefined, canvas).width && `size={${previewWidth}}`,
@@ -257,18 +288,73 @@ function snippet(item) {
   return `import ${tag} from '@ba/unit-icons/icons/${tag}';\n\n<${tag} ${props} />`;
 }
 
+function artworkStatus(item) {
+  if (!state.gameVersion) return '';
+  const revision = getIconRevision(item.name, state.gameVersion);
+  const style = state.variant === 'outline' ? 'outline' : 'solid';
+  const latest = getIconRevision(item.name, latestVersion);
+  const text = revision?.overrides.includes(state.variant) ? t('版本专用手稿', 'Version-specific drawing')
+    : !revision?.[style] ? t('共用手稿 · 无同版原图', 'Shared drawing · no source in build')
+    : latest && revision[style] !== latest[style] ? t('共用手稿 · 原图与最新版不同', 'Shared drawing · source differs from latest')
+    : t('共用手稿', 'Shared drawing');
+  return `<dt>${t('游戏版本','Game version')}</dt><dd>${state.gameVersion}</dd>
+    <dt>${t('当前图稿','Artwork')}</dt><dd>${text}</dd>`;
+}
+
+function releaseLink(v, target) {
+  return `<a class="sibling release" href="${href({...target, gameVersion:v.version})}" ${v.version === state.gameVersion && !state.versionError ? 'aria-current="true"' : ''}>
+    ${v.version}<small>Build ${v.buildId}</small>
+  </a>`;
+}
+
+function versionLinks(item) {
+  const available = getIconVersions(item.name);
+  return `<details class="siblings"${inGame(item) ? '' : ' open'}>
+    <summary>${t('适用游戏版本','Game versions')} · ${available.length}</summary>
+    ${releases.filter(v => available.includes(v.version)).map(v => releaseLink(v, { icon:item.name, variant:state.variant })).join('')}
+  </details>`;
+}
+
+function unavailableVersion() {
+  const { versionError, gameVersion, ...target } = state;
+  const item = iconMetadata[target.icon];
+  const destination = item ? { icon:item.name, variant:state.variant } : target;
+  const choices = item ? releases.filter(v => getIconVersions(item.name).includes(v.version)) : releases;
+  const requested = `<code>${esc(gameVersion)}</code>`;
+  const strategy = `<code>${esc(versionError.strategy)}</code>`;
+  const tieBreak = versionError.crossSeriesTieBreak;
+  return `<h1>${t('没有匹配的游戏版本','No matching game version')}</h1>
+    <p role="status">${t(`无法按 ${strategy} 匹配 ${requested}。`, `Could not match ${requested} using ${strategy}.`)}
+    ${item ? t(`请选择支持“${esc(label(item))}”的版本。`, `Choose a version that supports ${esc(label(item))}.`)
+      : t('请选择一个可用版本。','Choose an available version.')}</p>
+    ${tieBreak ? `<code>crossSeriesTieBreak=${esc(tieBreak)}</code>` : ''}
+    ${['public', 'openbeta'].map(channel => {
+      const builds = choices.filter(v => v.channel === channel);
+      if (!builds.length) return '';
+      return `<section><h2>${channel === 'public' ? t('正式版','Public builds') : t('公开测试版','Open beta')}</h2>
+        ${builds.map(v => releaseLink(v, destination)).join('')}</section>`;
+    }).join('')}`;
+}
+
 function inspector(item) {
-  const multi = multicolor(item);
-  const chips = [...new Set([item.family, ...item.aliases].filter(Boolean))].slice(0,5);
-  const siblings = item.sameShape.map(name => {
-    const other = iconMetadata[name];
-    return `<button class="sibling" data-search="${name}">${esc(other.label)} · ${t(...teams[other.faction])} ${mark('arrow',14)}</button>`;
-  }).join('');
-  return `<div class="detail-head"><div>
+  const heading = `<div class="detail-head"><div>
     <h2>${esc(label(item))}</h2>
     <div class="dim">${esc(t(item.roleZh, item.roleLabel))} · ${t(...categoryNames[item.category])}</div>
     </div><div class="actions">${star(item)}${iconButton('link',t('复制链接','Copy link'),'link')}
-    ${compact.matches ? iconButton('close',t('关闭','Close'),'close') : ''}</div></div>
+    ${compact.matches ? iconButton('close',t('关闭','Close'),'close') : ''}</div></div>`;
+  if (!inGame(item)) {
+    return `${heading}<p role="status">${t(
+      `${state.gameVersion} 中无此图标，请选择下方版本。`,
+      `Unavailable in ${state.gameVersion}. Choose a version below.`
+    )}</p>${versionLinks(item)}`;
+  }
+  const multi = multicolor(item);
+  const chips = [...new Set([item.family, ...item.aliases].filter(Boolean))].slice(0,5);
+  const siblings = item.sameShape.filter(name => inGame(iconMetadata[name])).map(name => {
+    const other = iconMetadata[name];
+    return `<button class="sibling" data-search="${name}">${esc(other.label)} · ${t(...teams[other.faction])} ${mark('arrow',14)}</button>`;
+  });
+  return `${heading}
     <div class="preview" data-bg="${darkPreview?'dark':'light'}">
       ${iconButton('background',t('切换预览底色','Change background'),'contrast')}
       <div class="display">${image(item,previewWidth,color,canvas)}</div>
@@ -297,14 +383,16 @@ function inspector(item) {
       <pre tabindex="0"><code>${esc(snippet(item))}</code></pre>
     </div>
     <dl>
+      ${artworkStatus(item)}
       <dt>${item.copyOf ? t('复用素材键','Reused asset') : t('素材键','Asset key')}</dt><dd class="mono">${esc(item.key)}</dd>
       <dt>${t('阵营','Faction')}</dt><dd>${t(...teams[item.faction])}</dd>
-      <dt>${t('首次收录','Added in')}</dt><dd>v${item.since}</dd>
+      <dt>${t('图标库首次收录','Added in library')}</dt><dd>v${item.since}</dd>
     </dl>
     ${chips.length?`<div class="tags">${chips.map(s=>`<button data-search="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}
-    ${siblings ? `<details class="siblings">
-      <summary>${t('其他同形图标','Same Solid artwork')} · ${item.sameShape.length}</summary>
-      ${siblings}
+    ${versionLinks(item)}
+    ${siblings.length ? `<details class="siblings">
+      <summary>${t('其他同形图标','Same Solid artwork')} · ${siblings.length}</summary>
+      ${siblings.join('')}
     </details>` : ''}`;
 }
 
@@ -337,8 +425,10 @@ function showSheet(kind) {
   if (kind === 'detail') {
     sheet.innerHTML = inspector(iconMetadata[state.icon]);
   } else {
-    sheet.innerHTML = iconButton('close',t('关闭','Close'),'close') + filters() +
+    const top = sheet.querySelector('.filter-body')?.scrollTop || 0;
+    sheet.innerHTML = `<div class="filter-body">${iconButton('close',t('关闭','Close'),'close')}${filters()}</div>` +
       `<button data-action="close" class="button primary apply">${t('查看结果','Show results')} · ${results.length}</button>`;
+    sheet.querySelector('.filter-body').scrollTop = top;
   }
   if (!sheet.open) sheet.showModal();
   if (kind === 'detail') updatePreview();
@@ -360,8 +450,8 @@ function renderDetail() {
 
 function refresh() {
   if ($('q').value !== state.query) $('q').value = state.query;
-  results = searchIcons(state.query, state);
-  if (state.shared) results = results.filter(i=>i.sameShape.length);
+  results = searchIcons(state.query, { ...state, gameVersion: state.gameVersion ?? 'all' });
+  if (state.shared) results = results.filter(i=>i.sameShape.some(name=>inGame(iconMetadata[name])));
   if (state.view === 'stars') results = results.filter(i=>favorites.has(i.name));
   if (state.sort === 'name') results.sort((a,b)=>a.label.localeCompare(b.label,'en',{numeric:true}));
   else if (state.sort === 'latest') results.sort((a,b)=>b.since.localeCompare(a.since));
@@ -370,10 +460,13 @@ function refresh() {
   state.page = Math.min(state.page,pages);
   const index = results.findIndex(i=>i.name===state.icon);
   if (index>=0) state.page = Math.floor(index / pageSize)+1;
-  if (index<0) state.icon = compact.matches ? '' : results[(state.page-1)*pageSize]?.name || '';
+  else if (!state.icon) {
+    state.icon = compact.matches ? '' : results[(state.page-1)*pageSize]?.name || '';
+  }
   $('sidebar').innerHTML = narrow.matches ? '' : filters();
   if (sheet.open && dialogContent==='filters') showSheet('filters');
-  const count = ['category','role','faction','family','since','shared'].filter(k=>state[k]).length;
+  const count = ['category','role','faction','family','since','shared'].filter(k=>state[k]).length
+    + Number(state.gameVersion !== latestVersion);
   $('filter').innerHTML = mark('filter') + t('筛选','Filters') + (count ? ' · '+count : '');
   $('toolbar').innerHTML = toolbar();
   $('variants').innerHTML = variants();
@@ -386,8 +479,15 @@ function refresh() {
 function render() {
   header();
   const docs = state.view === 'docs';
+  const unavailable = !docs && !!state.versionError;
   $('docs').hidden = !docs;
-  $('library').hidden = docs;
+  $('library').hidden = docs || unavailable;
+  $('version-error').hidden = !unavailable;
+  if (unavailable) {
+    $('version-error').innerHTML = unavailableVersion();
+    return;
+  }
+  $('version-error').replaceChildren();
   if (docs) {
     $('docs').innerHTML = documentation(t,version,all.length);
     document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -407,7 +507,8 @@ function download(item) {
   const url = URL.createObjectURL(new Blob([svg], { type:'image/svg+xml;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = item.name + (state.variant === 'solid' ? '' : '-' + state.variant) + '.svg';
+  const suffix = state.gameVersion && state.gameVersion !== latestVersion ? '-' + state.gameVersion : '';
+  a.download = item.name + suffix + (state.variant === 'solid' ? '' : '-' + state.variant) + '.svg';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
@@ -428,6 +529,7 @@ function saveStar(name) {
   storage.save('stars',[...favorites].join(','));
   header();
   if (state.view === 'stars') {
+    if (state.icon === name && !favorites.has(name)) state.icon = '';
     refresh();
     sync();
     return;
@@ -482,13 +584,13 @@ document.addEventListener('click', event=>{
       storage.save('theme',theme); header(); break;
     }
     case 'lang': english=!english; storage.save('lang',english?'en':'zh'); render(); break;
-    case 'reset': change({query:'',category:'',role:'',family:'',since:'',faction:'',shared:'',sort:''}); break;
+    case 'reset': change({query:'',category:'',role:'',family:'',since:'',faction:'',shared:'',sort:'',gameVersion:latestVersion}); header(); break;
     case 'prev': showPage(state.page-1); break;
     case 'next': showPage(state.page+1); break;
     case 'select': pick(d.name); break;
     case 'star': saveStar(d.name); break;
     case 'background': darkPreview=!darkPreview; updatePreview(); break;
-    case 'link': copy(new URL(href({icon:state.icon,variant:state.variant}), location.origin).href); break;
+    case 'link': copy(new URL(href({icon:state.icon,variant:state.variant,gameVersion:state.gameVersion}), location.origin).href); break;
     case 'download': download(iconMetadata[state.icon]); break;
     case 'copy': copy(snippet(iconMetadata[state.icon])); break;
     case 'close': sheet.close(); break;
@@ -500,6 +602,11 @@ $('q').addEventListener('input',e=>change({query:e.target.value}));
 document.addEventListener('change',e=>{
   if(e.target.hasAttribute('data-shared')) return change({shared:e.target.checked?'1':''});
   const k=e.target.dataset.key;
+  if (k === 'gameVersion') {
+    change({ gameVersion: e.target.value || undefined, icon: state.icon }, true);
+    header();
+    return;
+  }
   if (k) change({[k]:e.target.value});
 });
 document.addEventListener('input',e=>{
@@ -512,7 +619,7 @@ document.addEventListener('input',e=>{
   if(el.type==='color'){color=el.value;updatePreview();}
 });
 document.addEventListener('keydown',e=>{
-  if (e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!sheet.open&&state.view!=='docs'&&!e.target.matches('input,select,textarea')){
+  if (e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!sheet.open&&!$('library').hidden&&!e.target.matches('input,select,textarea')){
     e.preventDefault();$('q').focus();$('q').select();
   }
 });
@@ -529,7 +636,7 @@ sheet.addEventListener('close',()=>{
   sheet.replaceChildren();
 });
 function resize() {
-  if (state.view==='docs') return;
+  if ($('library').hidden) return;
   if (sheet.open) sheet.close();
   if (compact.matches) state.icon='';
   refresh();

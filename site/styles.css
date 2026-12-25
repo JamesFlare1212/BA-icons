@@ -77,6 +77,14 @@ button { font-weight:550 }
 .secondary { border:1px solid var(--line); background:var(--surface) }
 .secondary:hover { border-color:var(--outline); color:var(--brand) }
 main { max-width:var(--wrap); margin:auto; padding:26px var(--edge) 56px; display:grid; align-items:start; gap:var(--gap) }
+#version-error { max-width:680px; padding-top:clamp(28px,6vw,72px); gap:16px; overflow-wrap:anywhere }
+#version-error h1 { font-size:clamp(21px,4vw,28px) }
+#version-error p { color:var(--muted); line-height:1.8 }
+#version-error code { color:var(--ink); font-weight:600 }
+#version-error section { margin-top:10px }
+#version-error h2 { font-size:15px; margin-bottom:8px }
+#version-error .release { border-top:1px solid var(--line); padding:12px 0; font-size:14px }
+#version-error .release:hover { text-decoration:underline }
 #library { grid-template-columns:clamp(184px,15vw,224px) minmax(0,1fr) clamp(300px,24vw,356px) }
 #sidebar,#inspector,#docs>nav { position:sticky; top:var(--top); max-height:calc(100dvh - var(--top) - 18px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
 #sidebar { padding:5px 5px 10px 0 }
@@ -160,6 +168,8 @@ input[type=range] { height:4px; accent-color:var(--hot); flex:1; width:100% }
 .siblings { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
 .siblings summary { cursor:pointer; font-weight:550; font-size:13px }
 .sibling { padding-top:12px; color:var(--brand); text-align:left }
+.release { justify-content:space-between; flex-wrap:wrap }
+.release[aria-current] { font-weight:700 }
 .canvas-options,.variant-options { display:flex; border-radius:9px; background:var(--sub); padding:3px; gap:2px }
 .canvas-options button,.variant-options button { flex:1; font-size:12px; color:var(--muted); border-radius:6px }
 .canvas-options button { height:27px }
@@ -200,8 +210,11 @@ dd { text-align:right; overflow-wrap:anywhere }
 dialog { width:min(400px,calc(100vw - 28px)); max-height:90dvh; --pad:22px; overscroll-behavior:contain }
 dialog::backdrop { background:#0a101b70 }
 html:has(dialog[open]) { overflow:hidden }
-.filters>[data-action=close] { float:right; margin-top:-6px }
-.filters .apply { position:sticky; bottom:0; margin-top:15px }
+.filters[open] { display:flex; flex-direction:column; gap:15px; overflow:hidden }
+.filter-body { overflow-y:auto; scrollbar-width:thin; padding:6px 3px 3px; margin:-6px -3px -3px }
+.filter-body>[data-action=close] { float:right; margin-top:-6px }
+.filter-body>.field:first-of-type { margin-right:42px }
+.filters .apply { flex:none; border-radius:9px }
 #notice { position:fixed; inset:auto 10px 30px; margin:auto; width:max-content; max-width:90vw; color:var(--surface); background:var(--ink); border:0; border-radius:9px; padding:10px 18px; z-index:9; box-shadow:0 6px 18px #0002 }
 #docs { grid-template-columns:200px minmax(0,800px); justify-content:center; gap:clamp(40px,6vw,96px); padding-top:44px }
 #docs>nav { display:grid; gap:3px; padding:4px 0 }

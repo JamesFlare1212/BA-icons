@@ -27,9 +27,10 @@ export function documentation(t, version, count) {
       ])}
       <p>${t('切换风格不会改变组件名或默认画布。三款共用 variant 参数，CSS 样式仍传给 style。','Switching styles preserves the component name and default frame. Use variant for the artwork and style for CSS.')}</p>`],
     ['svg', t('原生 SVG 与数据', 'SVG and icon data'), `
-      <p>${t(`整包包含 ${files} 份 SVG，按 solid、outline、compact 分目录存放。每款也可单独下载 JSON。无需安装 React。`,`The archive contains ${files} SVGs grouped into solid, outline and compact folders. Each style also has its own JSON download. No React dependency is required.`)}</p>
+      <p>${t(`基础包包含 ${files} 份 SVG，按 solid、outline、compact 分目录存放。历史包中的 index.json 列出每份图稿适用的游戏版本和复用关系。每款也可单独下载 JSON，无需安装 React。`,`The base archive contains ${files} SVGs grouped by style. In the historical archive, index.json lists the builds for each drawing and the models sharing it. Each style also has a JSON download. No React dependency is required.`)}</p>
       <div class="downloads">
-        <a class="button secondary" download="ba-icons-${version}.zip" href="./${version}/ba-icons.svg.zip">${t('全部 SVG','All SVGs')} ↓ ZIP</a>
+        <a class="button secondary" download="ba-icons-${version}.zip" href="./${version}/ba-icons.svg.zip">${t('基础 SVG','Base SVGs')} ↓ ZIP</a>
+        <a class="button secondary" download="ba-icons-${version}-history.zip" href="./${version}/ba-icons.history.zip">${t('历史 SVG','Historical SVGs')} ↓ ZIP</a>
         ${styles.map(([key,name])=>`<a class="button secondary" download="ba-icons-${version}-${key}.json" href="./${version}/${key === 'solid' ? 'data' : key}.json">${name} ↓ JSON</a>`).join('')}
       </div>
       ${example(`import { getIconData, toSvg } from '@ba/unit-icons/data';
@@ -85,6 +86,43 @@ const matches = searchIcons('艾布拉姆斯 SEP', {
 const su57 = iconMetadata.RuSu57Icon;`)}
       <p>${t('阵营按游戏中使用该型号的一方归类。双方使用同一型号或通用符号时标为“双方共用”，归属未确认时标为“其他 / 未指定”。首次收录指该组件名加入图标库的版本。','Faction follows the model in the game. Shared covers models and generic symbols used by both sides. Unconfirmed affiliations are unassigned. Added in refers to the first release of that component name.')}</p>
       <p>${t('不同型号可以复用同一份图稿。搜索型号可分别找到对应条目，输入完整素材键可查到复用该图稿的所有型号。','Different models may use the same artwork. Search by model for individual entries or enter the exact asset key to find all models using it.')} <a href="?q=ammo%2FAMMO_BUK_M2">${t('对照 Buk M2 和 RIM-162','Compare Buk M2 and RIM-162')}</a> · <a href="?q=Tomahawk">${t('试搜战斧','Try Tomahawk')}</a></p>`],
+    ['versions', t('游戏版本','Game versions'), `
+      <p>${t('按游戏版本号、Steam Build ID 或别名查询。省略时使用最新正式版。已有 BA-Units 的目录或配装结果时，可直接传入，图标将使用它实际匹配的版本。','Use a game version, Steam build ID or alias. The default is the latest public build. Pass a BA-Units catalog or loadout directly to use its resolved version.')}</p>
+      <p>${t('matchIcon 按已知组件名和完整素材键精确匹配，该版缺失时返回 undefined。普通文本优先匹配完整名称。返回的 name 和 gameVersion 可直接传给 React 或 getIconData。用 search 查看相似型号。','matchIcon looks up known component names and asset keys exactly, returning undefined if unavailable in the selected build. Text searches prioritize full labels. Pass name and gameVersion to React or getIconData. Use search to compare models.')}</p>
+      ${example(`import { matchIcon, iconsFor } from '@ba/unit-icons/match';
+import { Icon } from '@ba/unit-icons/dynamic';
+import { getIconData, toSvg } from '@ba/unit-icons/data';
+
+const current = matchIcon('M10 Booker');
+const old = matchIcon('US_BOOKER-Label', '1.08');
+const preview = old && <Icon {...old} variant="outline" />;
+const svg = old && toSvg(getIconData(old, 'compact'));
+
+const game = iconsFor('1.1.0', { strategy: 'previous' });
+const unit = game.get('units', 453);
+const tanks = game.search('', { role: 'tank' });`)}
+      <p>${t('使用 BA-Units 时，配装结果已经包含版本，可以直接传给 matchIcon。单独的记录没有版本，先绑定目录，再传入记录或 ID。','With BA-Units, a loadout includes its version and can go straight into matchIcon. For individual records or IDs, bind the catalog first.')}</p>
+      ${example(`import { loadVersion } from '@ba/units/core';
+import { matchIcon, iconsFor } from '@ba/unit-icons/match';
+
+const catalog = await loadVersion('1.1.0.2');
+const game = iconsFor(catalog);
+const base = game.match(catalog.getUnit(453));
+const loadout = catalog.getLoadout(453, [1949]);
+const equipped = matchIcon(loadout);
+const ammo = game.get('ammunition', 147);`)}
+      <p>${t('与 BA-Units 一样，默认使用 nearest 选择最近版本。previous 只允许同版或更早的版本，exact 只允许精确匹配。正式版和 PTE 分开匹配。无可用版本时 API 抛出 RangeError，已选版本缺少 ID 时返回 undefined。','Like BA-Units, icon lookups default to nearest. Use previous to exclude later builds or exact to disable fallback. Public and PTE builds stay separate. The API throws RangeError for an unavailable version and returns undefined for an unmapped ID.')}</p>
+      <p>${t('配装和已匹配的图标都绑定了实际版本。版本冲突会抛出 RangeError。若要换版，传入组件名，如 matchIcon(old.name, "latest")。','Loadouts and icon selections carry their resolved version. Conflicting versions throw RangeError. To switch builds, pass the component name, as in matchIcon(old.name, "latest").')}</p>
+      <p>${t('版本等距时，同系列选旧版，跨系列选新版。跨系列时可用 crossSeriesTieBreak="older" 取旧版。网站无法按指定策略匹配时，请从列表中选择可用版本。','Ties favor the older build within a series and the newer build across series. Set crossSeriesTieBreak to "older" to prefer the older series. If no build qualifies, choose one from the list.')}</p>
+      <p><a href="?gameVersion=1.4.0&amp;icon=Dlc2EstsofIcon">${t('查看 1.4.0 的最近版本','Nearest build for 1.4.0')}</a> ·
+      <a href="?gameVersion=1.4.0&amp;strategy=exact&amp;icon=Dlc2EstsofIcon">${t('尝试精确匹配 1.4.0','Try an exact match for 1.4.0')}</a></p>
+      <p>${t('支持 units、weapons、ammunition、countries、options 和 unitOverrides。最后两项分别按选项 ID 查改装图标和单位替换图标。match 为 generic 时使用通用占位图。','Look up units, weapons, ammunition, countries, options or unitOverrides. The last two use option IDs for the option picture and replacement unit thumbnail. A generic match is a placeholder.')}</p>
+      <p>${t('默认版本为 latest。用 gameVersion="1.08" 选择旧版手稿，或用 getIconData(name, variant, gameVersion) 读取数据。按名称直接渲染只切换手稿。需要过滤该版不存在的图标时，使用 matchIcon。','The default is latest. Use gameVersion="1.08" or getIconData(name, variant, gameVersion) for older drawings. Direct rendering selects artwork only. Use matchIcon to enforce availability.')}</p>
+      <p>${t('搜索默认显示最新正式版。跨版本检索可选“全部版本”，或使用 searchIcons("", { gameVersion: "all" })。','Search defaults to the latest public build. Choose All versions or use searchIcons("", { gameVersion: "all" }) to include the full library.')}</p>
+      <p><a href="?gameVersion=1.08&amp;icon=UsBookerIcon">${t('旧版布克','Early Booker')}</a> · <a href="?gameVersion=latest&amp;icon=UsBookerIcon">${t('最新版布克','Latest Booker')}</a> ·
+      <a download="ba-icons-${version}-history.json" href="./${version}/history.json">${t('历史图稿','Historical drawings')} ↓ JSON</a></p>
+      <a href="?gameVersion=27097349&amp;icon=WeaponTowM41AeroIcon">${t('查看 PTE 专属的 TOW M41 Aero','Explore the PTE-only TOW M41 Aero')}</a> ·
+      <a download="ba-icons-${version}-versions.json" href="./${version}/versions.json">${t('版本映射','Version mappings')} ↓ JSON</a>`],
     ['dynamic', t('动态加载','Dynamic loading'), `
       <p>${t('只需名称时读取 catalog。动态加载前用 isIconName 校验。服务端渲染时可等待 preloadIcon 或直接导入组件。','Read catalog for the names alone. Narrow user input with isIconName. For SSR, await preloadIcon or import a component directly.')}</p>
       ${example(`import { iconNames } from '@ba/unit-icons/catalog';

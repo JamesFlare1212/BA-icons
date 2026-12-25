@@ -3,6 +3,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readArtwork, readVariants, verifyReview } from './artwork.mjs';
+import { readHistory, writeHistory } from './history.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const artwork = join(root, 'artwork');
@@ -25,12 +26,7 @@ const { copies } = JSON.parse(readFileSync(join(root, 'icons.json'), 'utf8'));
 const descriptions = JSON.parse(readFileSync(join(root, 'metadata/icons.json'), 'utf8'));
 const roles = JSON.parse(readFileSync(join(root, 'metadata/roles.json'), 'utf8'));
 
-function readIcon({ file, source, key: sourceKey, shape, name }) {
-  const key = file.slice(0, -4);
-  verifyReview(file, reviews[key + '.png'], source);
-
-  const folder = key.split('/')[0];
-  const category = Object.hasOwn(categories, folder) && categories[folder];
+function parseSolid(file, source, name, category) {
   const lines = source.trim().split('\n');
   const match = frame.exec(lines.shift());
   if (!category || !match || lines.pop() !== '</svg>')
@@ -50,7 +46,14 @@ function readIcon({ file, source, key: sourceKey, shape, name }) {
   });
   const [, , width, height] = box.split(' ');
   const square = (category === 'attributes' || category === 'controls') && width === height;
-  return { category, name, key: sourceKey, shape, box, path: flag ? paths : paths[0][1], square };
+  return { box, path: flag ? paths : paths[0][1], square };
+}
+
+function readIcon({ file, source, key, shape, name }) {
+  verifyReview(file, reviews[file.slice(0, -4) + '.png'], source);
+  const folder = file.split('/')[0];
+  const category = Object.hasOwn(categories, folder) && categories[folder];
+  return { category, name, key, shape, ...parseSolid(file, source, name, category) };
 }
 
 const originals = readArtwork().map(readIcon);
@@ -97,6 +100,57 @@ function writeMetadata() {
   ].join('\n'));
 }
 
+function writeVersions() {
+  const { schemaVersion, latest, aliases, versions, groups } =
+    JSON.parse(readFileSync(join(root, 'metadata/versions.json'), 'utf8'));
+  const releases = new Set(versions.map(v => v.version));
+  const usage = new Map();
+  const keys = Object.fromEntries(icons.map(({ name, key }) => [name, key]));
+  if (schemaVersion !== 1 || releases.size !== versions.length || !releases.has(latest) ||
+      !Object.values(aliases).every(version => releases.has(version)))
+    throw new Error('Invalid game version index');
+  for (const group of groups) {
+    if (!group.versions.every(v => releases.has(v)))
+      throw new Error('Unknown game version in icon group');
+    for (const name of group.names) {
+      if (!Object.hasOwn(keys, name) || usage.has(name)) throw new Error('Invalid versioned icon ' + name);
+      usage.set(name, group.versions);
+    }
+  }
+  for (const { versions, bindings } of groups) {
+    for (const [, , name] of bindings)
+      if (!versions.every(v => usage.get(name)?.includes(v))) throw new Error('Unavailable binding ' + name);
+  }
+  const history = readHistory(root, sources, usage, variants, parseSolid, latest);
+  mkdirSync(join(catalog, 'history'), { recursive: true });
+  writeHistory(history, copies, write);
+  write('selectors.ts', [
+    `export type GameVersion = ${[...releases].map(v => JSON.stringify(v)).join(' | ')};`,
+    `export const latestVersion: GameVersion = ${JSON.stringify(latest)};`,
+    `export const aliases: Readonly<Record<string, GameVersion>> = ${JSON.stringify(aliases)};`,
+    `export const builds = ${JSON.stringify(versions.map(({ version, buildId, channel }) => ({ version, buildId, channel })))} as const;`,
+  ].join('\n'));
+  write('releases.ts', [
+    "import type { VersionInfo } from '../game.js';",
+    "import type { GameVersion } from './selectors.js';",
+    "import type { IconName } from './index.js';",
+    `export const versions: readonly VersionInfo[] = ${JSON.stringify(versions)};`,
+    `export const groups: readonly { versions: readonly GameVersion[]; names: readonly IconName[] }[] = ${JSON.stringify(
+      groups.filter(g => g.names.length).map(({ versions, names }) => ({ versions, names }))
+    )};`,
+  ].join('\n'));
+  write('bindings.ts', [
+    "import type { IconName } from './index.js';",
+    "import type { GameVersion, IconKind, IconMatch } from '../versions.js';",
+    `export const keys: Readonly<Record<IconName, string>> = ${JSON.stringify(keys)};`,
+    'type Binding = readonly [IconKind, number, IconName, IconMatch];',
+    `export const groups: readonly { versions: readonly GameVersion[]; bindings: readonly Binding[] }[] = JSON.parse(${JSON.stringify(
+      JSON.stringify(groups.filter(g => g.bindings.length).map(({ versions, bindings }) => ({ versions, bindings })))
+    )});`,
+  ].join('\n'));
+  return history.drawings;
+}
+
 function writeGeometry(variant) {
   const drawings = {};
   const links = [];
@@ -127,7 +181,7 @@ function writeGeometry(variant) {
   ].join('\n'));
 }
 
-function writeCatalog() {
+function writeCatalog(historical) {
   const iconNames = {};
   const batchFor = {};
   const batches = [];
@@ -143,6 +197,7 @@ function writeCatalog() {
   for (const { name, box, path, square, shape, copyOf } of icons) {
     const shared = groups[shape].length > 1;
     const source = copyOf ?? name;
+    const hasHistory = !!historical[source];
     const sharedVariants = copied.has(source);
     const args = `'${box}', ${JSON.stringify(path)}, ${square ? 1 : 2}`;
     if (shared && name === shape)
@@ -151,9 +206,10 @@ function writeCatalog() {
       write(`shared/${name}.variants.ts`, `export const variants = ${JSON.stringify(variants[name])} as const;`);
     write(`icons/${name}.ts`, [
       "import { createIcon } from '../../createIcon.js';",
+      ...(hasHistory ? [`import { lookup } from '../history/${source}.js';`] : []),
       ...(shared ? [`import { geometry } from '../shared/${shape}.js';`] : []),
       ...(sharedVariants ? [`import { variants } from '../shared/${source}.variants.js';`] : []),
-      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args}, ${sharedVariants ? 'variants' : JSON.stringify(variants[name])});`,
+      `export const ${name} = createIcon('${name}', ${shared ? '...geometry' : args}, ${sharedVariants ? 'variants' : JSON.stringify(variants[name])}${hasHistory ? ', lookup' : ''});`,
       `export default ${name};`,
     ].join('\n'));
   }
@@ -197,7 +253,8 @@ rmSync(dist, { recursive: true, force: true });
 try {
   cpSync(join(root, 'src'), join(stage, 'src'), { recursive: true });
   cpSync(join(root, 'tsconfig.json'), join(stage, 'tsconfig.json'));
-  writeCatalog();
+  const drawings = writeVersions();
+  writeCatalog(drawings);
   writeMetadata();
   for (const variant of ['solid', 'outline', 'compact']) writeGeometry(variant);
 
@@ -211,6 +268,7 @@ try {
   }
   const { iconVariants, toSvg } = await import('../dist/esm/renderer.js');
   mkdirSync(join(dist, 'data'));
+  writeFileSync(join(dist, 'data/history.json'), JSON.stringify({ drawings, copies }) + '\n');
   for (const variant of iconVariants) {
     const { iconData } = await import(`../dist/esm/catalog/variants/${variant}.js`);
     const svgDir = join(dist, 'svg', variant === 'solid' ? '' : variant);

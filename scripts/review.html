@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BA Icons · 历史图标审阅</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c2938;--muted:#5e7085;--rule:#d8dfe6;--accent:#aa360d;--paper:#f3f5f7;--navy:#172738;--art:96px}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,'Microsoft YaHei',sans-serif}
+main{margin:auto;max-width:1570px;padding:24px clamp(12px,3vw,46px)}
+header,.group,nav,.toolbar,.meta,.decide,.pag,footer,.caption{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.meta,footer,.caption{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:16px;overflow-wrap:anywhere}
+p,small,summary,.muted{color:var(--muted)}small,code{font-size:12px}code,.tag{font-family:Consolas,monospace}
+p{margin:4px 0}summary,select,button{cursor:pointer}a{color:var(--accent)}
+button,select,input{font:inherit;font-size:13px;min-width:0;border:1px solid var(--rule);border-radius:7px;background:white;padding:0 10px;height:35px;color:inherit}
+button:hover,select:hover{border-color:#879bb0}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],.primary{background:var(--navy);color:white;border-color:var(--navy)}
+header span{color:var(--accent)}#help{margin:13px 0 8px;max-width:950px}#help p{margin-block:8px}
+#message{color:var(--accent);font-size:13px}.controls{padding:10px 0;position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--rule)}
+nav{gap:6px}nav button{height:32px}nav span{margin-left:6px;font-size:12px;font-variant-numeric:tabular-nums}
+.toolbar{margin-top:10px;gap:6px}.toolbar input{flex:1;min-width:200px}
+footer{margin:12px 0;font-size:13px}.pag button{height:30px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(530px,100%),1fr));gap:14px;align-items:start}
+article{background:white;border:1px solid var(--rule);padding:14px;border-radius:23px;min-width:0}
+article.done{border-color:#77a99e}article.done .status{color:#176c5b}
+.meta{margin-bottom:4px;font-size:12px}.meta b{color:var(--accent)}
+.tag{word-break:break-word;font-size:12px;color:var(--muted);margin:2px 0 9px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+figure{margin:0;min-width:0;overflow-wrap:anywhere}
+.caption{font-weight:600;font-size:13px;margin:0 0 5px}
+.art{display:flex;align-items:center;justify-content:center;min-height:calc(var(--art) + 12px);background:var(--navy);border-radius:8px;overflow:hidden}
+.art img{display:block;width:calc(var(--art) * 2);height:var(--art);object-fit:contain;max-width:100%}
+.square .art img{width:var(--art)}.svg{background:#e9edf1}.empty{font-size:13px;background:#f1f4f7;color:var(--muted)}
+figcaption{margin-top:6px;line-height:1.45}figcaption b,figcaption small{display:block}figcaption b{font-size:13px}
+article details{border-top:1px solid var(--rule);padding:8px 0;font-size:13px;overflow-wrap:anywhere}
+article details p{font-size:12px}article summary{font-size:12px}
+.decide{display:grid;grid-template-columns:auto minmax(0,1fr)}.decide select{font-weight:600}.decide input{width:100%}
+#none{padding:42px 8px;text-align:center}input[type=file]{display:none}
+@media(max-width:850px){.controls{position:static}h1{font-size:21px}main{padding-top:12px}.toolbar select{flex:auto}nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap;padding-bottom:5px}nav button{flex:none}.group{gap:5px}.toolbar input{flex-basis:100%}.caption{gap:2px;font-size:12px}.pair{gap:6px}article{padding:10px;border-radius:19px}}
+</style>
+<main>
+<header><div><h1><span>BA Icons</span>　历史图标审阅</h1><p id="coverage"></p></div>
+<div class="group"><b id="progress"></b><button id="import">导入标记</button><input id="file" type="file" accept=".json"><button id="export" class="primary">导出标记 JSON</button></div></header>
+<div id="message" role="status"></div>
+<details id="help"><summary>范围、筛选标准和保存方式</summary>
+<p>比较相邻正式版，PTE 单独与对应正式基线比较。每个页签都是独立视角，同一变化可能出现在多个页签。记录数不能直接当作重绘数量。</p>
+<p>同键图稿按原图内容比较，包含暂时移除后再次出现的键。默认图和线稿分别按 48 × 24（方图 24 × 24）及两倍尺寸对照，两种底色任一通道相差至少 32 计为一个差异像素。默认尺寸达到 8 个像素的排在前面，低于阈值仍然列出。缺少某款原图时会标明。</p>
+<p>实际配装按单位和选项 ID 比对，显示选完后使用的单位标识。ID 绑定逐项比较图标库六张映射表。组件比较各版可用名称。原表引用含专精、立绘和空占位。原始资源保留客户端全部图像键，路径改名会同时产生一删一增。编号相同的对象也可能改名或改变用途。</p>
+<p>点击图片查看原文件。审阅标记仅存本机浏览器，换浏览器或清理数据前请导出。导入按编号合并，保留其他记录。标记不会修改图稿。</p>
+<div class="group"><a href="redraw.csv">按素材去重</a><a href="icons.csv">组件汇总</a><a href="artwork.csv">图稿差异</a><a href="switches.csv">配装换图汇总</a><a href="loadouts.csv">实际配装</a><a href="changes.csv">全部记录</a></div>
+</details>
+<div class="controls">
+<nav id="tabs" aria-label="变化范围"></nav>
+<div class="toolbar">
+<input id="q" type="search" aria-label="搜索" placeholder="名称、素材键、组件、ID 或摘要">
+<select id="release" aria-label="后版"></select>
+<select id="kind" aria-label="分类"></select>
+<select id="action" aria-label="变化"></select>
+<select id="status" aria-label="审阅状态"></select>
+<button id="reset">清除筛选</button>
+</div>
+</div>
+<footer><div class="group"><b id="total" aria-live="polite"></b><select id="style" aria-label="图稿"><option value="auto">变化原图</option><option value="solid">默认原图</option><option value="outline">线稿原图</option><option value="svg">库 · Solid</option><option value="svg-outline">库 · Outline</option><option value="svg-compact">库 · Compact</option></select>
+<select id="size" aria-label="尺寸"><option value="96">放大</option><option value="24">默认尺寸</option><option value="48">两倍尺寸</option></select></div><div class="pag"></div></footer>
+<div id="cards"></div><div id="none" hidden>没有符合条件的变动</div>
+<footer><small>BA-Units / BA-icons · 本地审阅</small><div class="pag"></div></footer>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*APP*/</script>
+</html>

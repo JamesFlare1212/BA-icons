@@ -1,6 +1,6 @@
 {
   "name": "@ba/unit-icons",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "homepage": "https://jamesflare1212.github.io/BA-icons/",
   "private": true,
   "description": "Broken Arrow icons in three hand-drawn styles for SVG, React and framework-independent rendering.",
@@ -20,6 +20,8 @@
     "dist/data.json",
     "dist/data",
     "docs/*.svg",
+    "metadata/versions.json",
+    "metadata/history.json",
     "icons.json",
     "NOTICE.md"
   ],
@@ -93,6 +95,41 @@
       },
       "default": "./dist/esm/canvas.js"
     },
+    "./versions": {
+      "import": {
+        "types": "./dist/esm/versions.d.ts",
+        "default": "./dist/esm/versions.js"
+      },
+      "require": {
+        "types": "./dist/cjs/versions.d.ts",
+        "default": "./dist/cjs/versions.js"
+      },
+      "default": "./dist/esm/versions.js"
+    },
+    "./versions.json": "./metadata/versions.json",
+    "./match": {
+      "import": {
+        "types": "./dist/esm/match.d.ts",
+        "default": "./dist/esm/match.js"
+      },
+      "require": {
+        "types": "./dist/cjs/match.d.ts",
+        "default": "./dist/cjs/match.js"
+      },
+      "default": "./dist/esm/match.js"
+    },
+    "./history": {
+      "import": {
+        "types": "./dist/esm/history.d.ts",
+        "default": "./dist/esm/history.js"
+      },
+      "require": {
+        "types": "./dist/cjs/history.d.ts",
+        "default": "./dist/cjs/history.js"
+      },
+      "default": "./dist/esm/history.js"
+    },
+    "./history.json": "./metadata/history.json",
     "./metadata": {
       "import": {
         "types": "./dist/esm/metadata.d.ts",
@@ -146,6 +183,9 @@
     "./package.json": "./package.json"
   },
   "scripts": {
+    "sync:versions": "node scripts/versions.mjs",
+    "check:versions": "node scripts/versions.mjs --check",
+    "review:history": "node scripts/review-history.mjs",
     "build": "node scripts/build.mjs",
     "site": "node scripts/build.mjs && node scripts/site.mjs",
     "examples": "node scripts/examples.mjs",
